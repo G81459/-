@@ -279,7 +279,7 @@
                 } else {
                     answerDisplay = '<div style="margin-top:8px;"><div style="font-size:0.85rem; color:#475569;">参考答案：</div><div class="subjective-answer">' + escapeHtml(item.correctAnswer || '无') + '</div></div>';
                 }
-                resultHtml += '<div class="check-item"><div style="min-width:28px; font-size:1.1rem;">' + statusIcon + '</div><div style="flex:1;"><div style="font-weight:500;">' + escapeHtml(item.question) + '</div><div style="font-size:0.8rem; color:#64748b;">题型：' + item.type + '</div>' + answerDisplay + '</div></div>';
+                resultHtml += '<div class="check-item"><div style="min-width:28px; font-size:1.1rem;">' + statusIcon + '</div><div style="flex:1;"><div style="font-weight:500;">' + escapeHtml(item.question) + item.type + '</div>' + answerDisplay + '</div></div>';
             });
             resultPanel.innerHTML = resultHtml;
             resultPanel.classList.remove('hidden');
