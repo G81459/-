@@ -12,137 +12,6 @@
         .home-header h1 { font-size: 2rem; font-weight: 700; color: #0f172a; margin: 0 0 0.6rem; }
         .home-header p { color: #64748b; margin: 0; font-size: 1rem; }
 
-        /* 试卷类型选择 */
-        .type-panel { background: white; border: 1px solid #e2e8f0; border-radius: 18px; padding: 1.4rem 1.8rem; margin-bottom: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
-        .type-panel h2 { margin: 0 0 1rem; font-size: 1.1rem; color: #0f172a; }
-        .type-options { display: flex; gap: 1rem; flex-wrap: wrap; }
-        .type-option { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 0.6rem 1.4rem; border-radius: 60px; cursor: pointer; transition: 0.15s; }
-        .type-option:hover { background: #f1f5f9; }
-        .type-option input { width: 18px; height: 18px; accent-color: #2563eb; }
-        .type-option.active { background: #eef2ff; border-color: #6366f1; }
-
-        /* 课程卡片 */
-        .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.4rem; }
-        .course-card { background: white; border: 1px solid #e2e8f0; border-radius: 22px; padding: 1.8rem; box-shadow: 0 6px 18px -6px rgba(0,0,0,0.12); display: flex; flex-direction: column; transition: 0.18s; }
-        .course-card:hover { transform: translateY(-4px); box-shadow: 0 14px 28px -10px rgba(37,99,235,0.25); }
-        .course-icon { font-size: 2.2rem; margin-bottom: 0.8rem; }
-        .course-name { font-size: 1.25rem; font-weight: 600; color: #0f172a; margin-bottom: 0.4rem; }
-        .course-desc { font-size: 0.9rem; color: #64748b; line-height: 1.6; flex: 1; margin-bottom: 1.2rem; }
-        .course-link { font-size: 0.75rem; color: #94a3b8; word-break: break-all; margin-bottom: 1rem; }
-        .enter-btn { background: #2563eb; border: none; color: white; font-weight: 600; padding: 0.85rem 1.5rem; border-radius: 60px; font-size: 1rem; cursor: pointer; transition: 0.15s; }
-        .enter-btn:hover { background: #1d4ed8; }
-        .footer { text-align: center; color: #94a3b8; font-size: 0.8rem; margin-top: 2.5rem; }
-    </style>
-</head>
-<body>
-<div class="home-container">
-    <div class="home-header">
-        <h1>📚 在线答题系统</h1>
-        <p>请先选择试卷类型，再点击对应课程进入答题</p>
-    </div>
-
-    <!-- 课程卡片（由下方 COURSE_LIST 配置自动渲染） -->
-    <div class="course-grid" id="courseGrid"></div>
-
-    <div class="footer">在线答题系统 · 选择科目后进入对应答题阅卷页面</div>
-</div>
-
-<script>
-/* =====================================================================
- *  ★★★★★  课程 / 链接配置区（以后只改这一段即可）  ★★★★★
- * ---------------------------------------------------------------------
- *  每一门课程就是下面数组里的一个花括号 {} 对象，字段说明：
- *
- *    key    ：课程标识（英文/拼音），必须和答题页 quiz.html 里
- *             PAPER_LIBRARY 的键名保持一致，用来找到对应题库。
- *    name   ：课程名称，显示在卡片上。
- *    desc   ：课程简介，显示在卡片上。
- *    icon   ：卡片图标（可填 emoji，如 🐧 🐬 🐍）。
- *    link   ：【第二层答题网页的地址】。以后新增课程，把答题页
- *             文件名写在这里即可；本系统默认答题页是 quiz.html。
- *
- *  新增一门课，照着下面复制一个 {} 改内容就行，例如：
- *    { key: "mysql", name: "MySQL 数据库", desc: "数据库基础与 SQL 练习", icon: "🐬", link: "quiz.html" },
- *    { key: "python", name: "Python 程序设计", desc: "Python 基础语法与编程题", icon: "🐍", link: "quiz.html" },
- * ===================================================================== */
-const COURSE_LIST = [
-    {
-        key: "linux",
-        name: "Linux 操作系统",
-        desc: "Linux 基础命令、用户与权限、磁盘管理、软件管理、Shell 脚本与远程服务等试题。",
-        icon: "🐧",
-        link: "linux操作系统.html"        // ← 第二层答题网页地址，以后改这里
-    },
-
-
-    
-    // 在这里继续追加更多课程卡片 ↓↓↓
- { key: "", name: "信息技术", desc: "信息技术基础知识点", icon: "🐬", link: "别点这，还没传题库👀👀👀" }
-
-
-    
-];
-
-/* =====================================================================
- * 以下为页面渲染逻辑，一般不需要改动。
- * ===================================================================== */
-(function () {
-    const grid = document.getElementById('courseGrid');
-
-    // 读取当前选中的试卷类型
-    function getSelectedType() {
-        const checked = document.querySelector('input[name="paperType"]:checked');
-        return checked ? checked.value : '练习卷';
-    }
-
-    // 类型选项高亮联动
-    document.querySelectorAll('.type-option').forEach(opt => {
-        opt.addEventListener('click', () => {
-            document.querySelectorAll('.type-option').forEach(o => o.classList.remove('active'));
-            opt.classList.add('active');
-        });
-    });
-
-    // 渲染课程卡片
-    COURSE_LIST.forEach(course => {
-        const card = document.createElement('div');
-        card.className = 'course-card';
-        card.innerHTML =
-            '<div class="course-icon">' + course.icon + '</div>' +
-            '<div class="course-name">' + course.name + '</div>' +
-            '<div class="course-desc">' + course.desc + '</div>' +
-            '<div class="course-link">答题页：' + course.link + '?course=' + course.key + '</div>' +
-            '<button class="enter-btn">进入答题 →</button>';
-
-        // 点击按钮：跳转到第二层答题页，并带上课程标识和试卷类型
-        card.querySelector('.enter-btn').addEventListener('click', () => {
-            const type = encodeURIComponent(getSelectedType());
-            const url = course.link + '?course=' + encodeURIComponent(course.key) + '&type=' + type;
-            window.location.href = url;
-        });
-
-        grid.appendChild(card);
-    });
-})();
-</script>
-</body>
-</html>
-
-
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>在线答题系统 · 选择科目</title>
-    <style>
-        * { box-sizing: border-box; font-family: system-ui, 'Segoe UI', Roboto, sans-serif; }
-        body { background: #f1f5f9; margin: 0; padding: 2rem 1rem; display: flex; justify-content: center; min-height: 100vh; }
-        .home-container { max-width: 1000px; width: 100%; }
-        .home-header { text-align: center; margin-bottom: 2rem; }
-        .home-header h1 { font-size: 2rem; font-weight: 700; color: #0f172a; margin: 0 0 0.6rem; }
-        .home-header p { color: #64748b; margin: 0; font-size: 1rem; }
-
         /* 课程卡片 */
         .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.4rem; }
         .course-card { background: white; border: 1px solid #e2e8f0; border-radius: 22px; padding: 1.8rem; box-shadow: 0 6px 18px -6px rgba(0,0,0,0.12); display: flex; flex-direction: column; transition: 0.18s; }
@@ -193,9 +62,16 @@ const COURSE_LIST = [
         name: "Linux 操作系统",
         desc: "Linux 基础命令、用户与权限、磁盘管理、软件管理、Shell 脚本与远程服务等试题。",
         icon: "🐧",
-        link: "quiz.html"        // ← 第二层答题网页地址，以后改这里
-    }
+        link: "linux操作系统.html"        // ← 第二层答题网页地址，以后改这里
+    },
+
+
+    
     // 在这里继续追加更多课程卡片 ↓↓↓
+ { key: "", name: "信息技术", desc: "信息技术基础知识点", icon: "🐬", link: "别点这，还没传题库👀👀👀" }
+
+
+    
 ];
 
 /* =====================================================================
