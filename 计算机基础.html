@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>计算机应用基础理论试卷 · 随机组卷答题</title>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f1f5f9; margin: 0; padding: 2rem 1rem; display: flex; justify-content: center; }
+        .paper-container { max-width: 1000px; width: 100%; background: white; border-radius: 28px; box-shadow: 0 20px 35px -8px rgba(0,0,0,0.15); padding: 2rem 2.5rem; }
+        h1 { font-size: 1.9rem; font-weight: 600; color: #0f172a; margin-top: 0; margin-bottom: 0.5rem; }
+        .paper-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem; }
+        .score-area { background: #f0f9ff; border-radius: 40px; padding: 0.5rem 1.5rem; font-weight: 600; color: #0369a1; }
+        .question-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 1.5rem 1.8rem; margin-bottom: 1.2rem; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .question-type { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; background: #e2e8f0; display: inline-block; padding: 0.2rem 1rem; border-radius: 40px; font-weight: 600; color: #1e293b; margin-bottom: 10px; }
+        .question-text { font-size: 1.05rem; font-weight: 500; color: #0f172a; margin-bottom: 1rem; }
+        .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+        .option-item { display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 0.6rem 1rem; border-radius: 60px; border: 1px solid #e2e8f0; transition: 0.1s; }
+        .option-item:hover { background: #f1f5f9; }
+        .option-item input[type="radio"] { width: 18px; height: 18px; accent-color: #2563eb; }
+        .fill-input, .short-input, .code-input { width: 100%; padding: 0.8rem 1rem; border-radius: 14px; border: 1px solid #cbd5e1; font-size: 0.95rem; background: #f8fafc; transition: 0.1s; }
+        .fill-input:focus, .short-input:focus, .code-input:focus { outline: 2px solid #3b82f6; border-color: transparent; background: white; }
+        .short-input { min-height: 100px; resize: vertical; }
+        .code-input { font-family: 'Courier New', monospace; min-height: 120px; resize: vertical; }
+        .judge-options { display: flex; gap: 2rem; margin: 0.5rem 0; }
+        .judge-option { display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 0.5rem 1.5rem; border-radius: 60px; border: 1px solid #e2e8f0; cursor: pointer; }
+        .judge-option input { width: 18px; height: 18px; accent-color: #2563eb; }
+        .submit-btn { background: #2563eb; border: none; color: white; font-weight: 600; padding: 1rem 2rem; border-radius: 60px; font-size: 1rem; cursor: pointer; transition: 0.15s; width: 100%; margin: 1.5rem 0 1rem; box-shadow: 0 8px 15px -5px rgba(37,99,235,0.3); }
+        .submit-btn:hover { background: #1d4ed8; }
+        .result-panel { background: #f0fdf4; border-radius: 18px; padding: 1.8rem; margin-top: 1.8rem; border: 1px solid #bbf7d0; }
+        .result-panel h2 { margin-top: 0; font-size: 1.4rem; color: #166534; }
+        .score-badge { font-size: 2rem; font-weight: 700; color: #0f172a; background: white; display: inline-block; padding: 0.3rem 1.5rem; border-radius: 60px; border: 2px solid #bbf7d0; margin: 0.5rem 0; }
+        .check-item { display: flex; gap: 12px; padding: 0.8rem 0; border-bottom: 1px solid #dcfce7; }
+        .check-item:last-child { border-bottom: none; }
+        .subjective-answer { background: #fefce8; padding: 1rem; border-radius: 12px; border-left: 4px solid #eab308; margin-top: 8px; white-space: pre-wrap; font-family: monospace; }
+        .footer { text-align: center; color: #94a3b8; font-size: 0.8rem; margin-top: 2rem; }
+        .hidden { display: none; }
+        .setup-panel { background: #f0f9ff; border-radius: 18px; padding: 1.8rem 2rem; border: 1px solid #bae6fd; margin-bottom: 2rem; }
+        .setup-panel h2 { margin: 0 0 1.2rem; font-size: 1.3rem; color: #0369a1; }
+        .setup-grid { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: flex-end; }
+        .setup-field { display: flex; flex-direction: column; gap: 6px; }
+        .setup-field label { font-size: 0.85rem; color: #475569; font-weight: 500; }
+        .setup-field input { width: 120px; padding: 0.6rem 0.8rem; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 0.95rem; background: white; }
+        .setup-field input:focus { outline: 2px solid #3b82f6; border-color: transparent; }
+        .setup-note { font-size: 0.82rem; color: #64748b; margin-top: 0.9rem; line-height: 1.6; }
+        .setup-actions { display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
+        .btn-primary-setup { background: #2563eb; border: none; color: white; font-weight: 600; padding: 0.9rem 2rem; border-radius: 60px; font-size: 1rem; cursor: pointer; transition: 0.15s; }
+        .btn-primary-setup:hover { background: #1d4ed8; }
+        .btn-secondary-setup { background: white; color: #1e293b; border: 1px solid #cbd5e1; font-weight: 500; padding: 0.9rem 2rem; border-radius: 60px; font-size: 0.95rem; cursor: pointer; transition: 0.15s; }
+        .btn-secondary-setup:hover { background: #f8fafc; border-color: #94a3b8; }
+        .pool-info { font-size: 0.85rem; color: #0f766e; background: #ecfdf5; padding: 0.4rem 1rem; border-radius: 40px; display: inline-block; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+<div class="paper-container">
+    <div class="paper-header">
+        <h1>计算机应用基础理论试卷</h1>
+        <div class="score-area" id="scoreDisplay">未开始</div>
+    </div>
+
+    <div class="setup-panel" id="setupPanel">
+        <h2>🎲 随机组卷设置</h2>
+        <div class="pool-info" id="poolInfo"></div>
+        <div class="setup-grid">
+            <div class="setup-field">
+                <label>单选题数量</label>
+                <input type="number" id="countSingle" min="0" value="30" step="1">
+            </div>
+            <div class="setup-field">
+                <label>填空题数量</label>
+                <input type="number" id="countFill" min="0" value="10" step="1">
+            </div>
+            <div class="setup-field">
+                <label>判断题数量</label>
+                <input type="number" id="countJudge" min="0" value="10" step="1">
+            </div>
+            <div class="setup-field">
+                <label>简答题数量</label>
+                <input type="number" id="countShort" min="0" value="0" step="1">
+            </div>
+            <div class="setup-field">
+                <label>编程题数量</label>
+                <input type="number" id="countProgram" min="0" value="0" step="1">
+            </div>
+        </div>
+        <div class="setup-note">
+            输入各题型想要抽取的题数（可为 0）。系统会从题库中<strong>随机抽取</strong>对应数量的题目组成试卷。<br>
+            若某题型题库数量不足，将抽取该题型全部可用题目，并在试卷顶部提示。
+        </div>
+        <div class="setup-actions">
+            <button class="btn-primary-setup" id="startBtn">🚀 随机组卷并开始答题</button>
+        </div>
+    </div>
+
+    <div id="quizSection" class="hidden">
+        <div id="paperNotes" class="setup-note" style="color:#854d0e; background:#fef9c3; padding:0.8rem 1.2rem; border-radius:12px; border-left:4px solid #eab308; margin-bottom:1rem;"></div>
+        <div id="questionsContainer"></div>
+        <button class="submit-btn" id="submitBtn">✅ 提交答卷</button>
+        <div id="resultPanel" class="result-panel hidden"></div>
+        <div style="text-align:center; margin-top:1rem;">
+            <button class="btn-secondary-setup" id="backBtn">↩️ 返回重新抽题</button>
+        </div>
+    </div>
+
+    <div class="footer">在线答题系统 · 随机组卷 · 客观题自动批改</div>
+</div>
+
+<script>
+    (function() {
+        const paperData = {"title":"计算机应用基础理论试卷","questions":[{"type":"single","question":"世界上公认的第一台电子计算机诞生于（　）年。","options":["A. 1876","B. 1921","C. 1946","D. 1949"],"answer":"C"},{"type":"single","question":"在计算机中，存储容量的最小单位是（　）。","options":["A. 字节","B. 位","C. 字","D. 双字"],"answer":"B"},{"type":"single","question":"键盘上常用的 Caps Lock 键的功能是（　）。","options":["A. 功能键","B. 换档键","C. 编辑键","D. 大小写切换键"],"answer":"D"},{"type":"single","question":"根据网络规模和应用的不同，可将 IP 地址分为（　）类。","options":["A. 3","B. 4","C. 5","D. 6"],"answer":"C"},{"type":"single","question":"在 WPS 电子表格中保存文件时，默认的文件扩展名是（　）。","options":["A. .XLSX","B. .DOCX","C. .DOC","D. .XLS"],"answer":"A"},{"type":"single","question":"在 WPS 电子表格的图表中，最能直观反映出数据变化趋势的图表类型是（　）。","options":["A. 柱形图","B. 折线图","C. 饼图","D. 气泡图"],"answer":"B"},{"type":"single","question":"单元格内输入身份证号，正确的输入方法是先输入（　）。","options":["A. #","B. ，","C. ＂","D. ＇"],"answer":"D"},{"type":"single","question":"Windows 11 中切换不同输入法的快捷键是（　）。","options":["A. Shift + Space","B. Ctrl + Space","C. Ctrl + Shift","D. Ctrl + Alt"],"answer":"C"},{"type":"single","question":"计算机中数据的表示形式是（　）进制。","options":["A. 二","B. 八","C. 十","D. 十六"],"answer":"A"},{"type":"single","question":"计算机病毒是（　）。","options":["A. 带细菌的磁盘","B. 一种新型生物病毒","C. 具有破坏性的特制程序","D. 被破坏的程序"],"answer":"C"},{"type":"single","question":"在 WPS 演示文稿中，从当前页开始播放幻灯片的快捷键是（　）。","options":["A. F5","B. Shift+F5","C. ESC","D. F4"],"answer":"B"},{"type":"single","question":"在 WPS 电子表格中，输入的汉字文本默认的对齐方式是（　）。","options":["A. 左对齐","B. 居中","C. 右对齐","D. 随机"],"answer":"A"},{"type":"single","question":"影响一台计算机性能的关键部件是（　）。","options":["A. 主机箱","B. 硬盘","C. CPU","D. 显示器"],"answer":"C"},{"type":"single","question":"计算机硬件能直接识别和执行的是（　）。","options":["A. 高级语言","B. 符号语言","C. 汇编语言","D. 机器语言"],"answer":"D"},{"type":"single","question":"与二进制数 100100 等值的十六进制数是（　）。","options":["A. 11","B. 24","C. 44","D. 90"],"answer":"B"},{"type":"single","question":"计算机中通常意义上的内存指的是（　）。","options":["A. ROM","B. RAM","C. Cache","D. CD-ROM"],"answer":"B"},{"type":"single","question":"当输入出现错误时，按（　）键可删除插入点后面的文字。","options":["A. Delete","B. Backspace","C. Enter","D. Ctrl+Enter"],"answer":"A"},{"type":"single","question":"在 WPS 演示文稿中，如果希望在演示过程中终止幻灯片的放映，随时可按（　）键。","options":["A. ESC","B. ALT+F4","C. Ctrl+C","D. Delete"],"answer":"A"},{"type":"single","question":"把 Windows 的窗口和对话框作一比较，窗口可以移动和改变大小，而对话框（　）。","options":["A. 既不能移动，也不能改变大小","B. 仅可以改变大小，不能移动","C. 仅可以移动，不能改变大小","D. 既能移动，也能改变大小"],"answer":"C"},{"type":"single","question":"Windows 11 系统中，截取当前活动窗口画面的快捷键是（　）。","options":["A. Alt+Print Screen","B. Insert","C. Enter","D. Print Screen"],"answer":"A"},{"type":"single","question":"在计算机硬件系统中，负责“存储正在运行的程序和临时数据”的部件是（　）。","options":["A. 机械硬盘","B. 内存（RAM）","C. U 盘","D. 固态硬盘（SSD）"],"answer":"B"},{"type":"single","question":"在信息素养的核心要素中，能够根据工作或学习需求，精准筛选、鉴别有效信息，排除无关或虚假信息的能力，属于（　）范畴。","options":["A. 信息意识","B. 信息知识","C. 信息能力","D. 信息伦理"],"answer":"C"},{"type":"single","question":"在大数据技术体系中，其核心价值主要体现在（　）环节。","options":["A. 数据的存储","B. 数据的采集","C. 数据的分析与挖掘","D. 数据的传输"],"answer":"C"},{"type":"single","question":"云计算服务模式中，用户无须管理底层基础设施，只需使用应用软件的是（　）。","options":["A. IaaS（基础设施即服务）","B. PaaS（平台即服务）","C. SaaS（软件即服务）","D. FaaS（函数即服务）"],"answer":"C"},{"type":"single","question":"在电子表格中，对数字格式进行修改时出现“########”的原因是（　）。","options":["A. 格式语法错误","B. 单元格宽度不够","C. 函数名称错误","D. 以上答案都不正确"],"answer":"B"},{"type":"single","question":"在 WPS 电子表格中，下列地址属于绝对引用的是（　）。","options":["A. $H$6","B. $C7","C. G$2","D. D5"],"answer":"A"},{"type":"single","question":"计算机的硬件中属于输出设备的是（　）。","options":["A. 控制器","B. 显示器","C. 磁盘驱动器","D. 鼠标器"],"answer":"B"},{"type":"single","question":"在 WPS 中，利用（　）可以使文本快速进行格式复制。","options":["A. 格式菜单","B. 格式刷","C. 复制命令","D. 段落命令"],"answer":"B"},{"type":"single","question":"断电会丢失数据的存储器是（　）。","options":["A. RAM","B. 硬盘","C. ROM","D. 软盘"],"answer":"A"},{"type":"single","question":"在 Word 2010 编辑状态下，利用键盘上的（　）键可以在插入与改写两种状态间切换。","options":["A. Delete","B. Backspace","C. Enter","D. Insert"],"answer":"D"},{"type":"single","question":"计算机的中央处理器（CPU）主要由运算器和（　）组成。","options":["A. 控制器","B. 存储器","C. 输入设备","D. 输出设备"],"answer":"A"},{"type":"single","question":"1KB 等于（　）个字节。","options":["A. 100","B. 1000","C. 1024","D. 2048"],"answer":"C"},{"type":"single","question":"十进制数 100 转换为二进制数是（　）。","options":["A. 1100100","B. 1100101","C. 1000110","D. 1110100"],"answer":"A"},{"type":"single","question":"与十进制数 45 等值的二进制数是（　）。","options":["A. 101011","B. 101101","C. 110101","D. 100101"],"answer":"B"},{"type":"single","question":"二进制数 1011 转换为十进制数是（　）。","options":["A. 9","B. 11","C. 13","D. 15"],"answer":"B"},{"type":"single","question":"十六进制数 2F 转换为十进制数是（　）。","options":["A. 31","B. 47","C. 63","D. 15"],"answer":"B"},{"type":"single","question":"计算机中，1 个字节由（　）个二进制位组成。","options":["A. 4","B. 8","C. 16","D. 32"],"answer":"B"},{"type":"single","question":"下列存储容量单位中最大的是（　）。","options":["A. KB","B. MB","C. GB","D. TB"],"answer":"D"},{"type":"single","question":"CPU 可以直接访问、用于临时存放正在运行程序和数据的是（　）。","options":["A. 硬盘","B. 内存","C. U 盘","D. 光盘"],"answer":"B"},{"type":"single","question":"下列设备中属于输入设备的是（　）。","options":["A. 打印机","B. 显示器","C. 扫描仪","D. 绘图仪"],"answer":"C"},{"type":"single","question":"计算机软件系统包括（　）。","options":["A. 系统软件和应用软件","B. 操作系统和数据库","C. 程序和文档","D. 工具软件和管理软件"],"answer":"A"},{"type":"single","question":"操作系统属于（　）。","options":["A. 应用软件","B. 系统软件","C. 工具软件","D. 杀毒软件"],"answer":"B"},{"type":"single","question":"Windows 11 中，直接调出“任务管理器”的快捷键是（　）。","options":["A. Ctrl+Shift+Esc","B. Ctrl+F","C. Alt+F4","D. Win+E"],"answer":"A"},{"type":"single","question":"Windows 11 中，快速打开“文件资源管理器”的快捷键是（　）。","options":["A. Win+E","B. Win+R","C. Win+D","D. Win+L"],"answer":"A"},{"type":"single","question":"Windows 中，将文件彻底删除（不放入回收站）的组合键是（　）。","options":["A. Delete","B. Shift+Delete","C. Ctrl+Delete","D. Alt+Delete"],"answer":"B"},{"type":"single","question":"在 Windows 中选定多个不连续的文件或文件夹时，应按住（　）键逐个单击。","options":["A. Shift","B. Ctrl","C. Alt","D. Tab"],"answer":"B"},{"type":"single","question":"在窗口中选中当前文件夹下的全部对象，可按（　）。","options":["A. Ctrl+A","B. Ctrl+C","C. Ctrl+V","D. Ctrl+Z"],"answer":"A"},{"type":"single","question":"撤销上一步操作的快捷键是（　）。","options":["A. Ctrl+A","B. Ctrl+S","C. Ctrl+Z","D. Ctrl+X"],"answer":"C"},{"type":"single","question":"剪贴板的主要作用是（　）。","options":["A. 长期保存系统文件","B. 临时存放剪切或复制的信息","C. 存放回收站中的文件","D. 存放驱动程序"],"answer":"B"},{"type":"single","question":"在 WPS 文字中，将当前文档“另存为”的快捷键是（　）。","options":["A. Ctrl+S","B. F12","C. Ctrl+P","D. Ctrl+O"],"answer":"B"},{"type":"single","question":"在 WPS 文字中，查找文本内容的快捷键是（　）。","options":["A. Ctrl+F","B. Ctrl+H","C. Ctrl+G","D. Ctrl+P"],"answer":"A"},{"type":"single","question":"在 WPS 文字中，设置纸张大小、页边距应使用（　）选项卡。","options":["A. 开始","B. 插入","C. 页面布局","D. 视图"],"answer":"C"},{"type":"single","question":"在 WPS 文字中，为文档插入页码通常使用（　）选项卡。","options":["A. 开始","B. 插入","C. 引用","D. 审阅"],"answer":"B"},{"type":"single","question":"在 WPS 文字中，将选中的文字设置为居中和对齐，可按（　）。","options":["A. Ctrl+L","B. Ctrl+E","C. Ctrl+R","D. Ctrl+J"],"answer":"B"},{"type":"single","question":"在 WPS 文字中，要为段落设置首行缩进 2 字符，应打开（　）对话框。","options":["A. 字体","B. 段落","C. 样式","D. 页面设置"],"answer":"B"},{"type":"single","question":"在 WPS 文字中，文本框属于（　）对象。","options":["A. 图形对象","B. 表格对象","C. 域","D. 批注"],"answer":"A"},{"type":"single","question":"在 WPS 电子表格中，求一组数据最大值的函数是（　）。","options":["A. SUM","B. MAX","C. MIN","D. COUNT"],"answer":"B"},{"type":"single","question":"在 WPS 电子表格中，按条件统计个数的函数是（　）。","options":["A. COUNT","B. COUNTIF","C. SUMIF","D. IF"],"answer":"B"},{"type":"single","question":"在 WPS 电子表格中，公式 =SUM(A1:A5) 表示（　）。","options":["A. 求 A1 与 A5 两个单元格之和","B. 求 A1 到 A5 五个单元格数据之和","C. 求 A1 到 A5 的平均值","D. 求 A1 到 A5 的最大值"],"answer":"B"},{"type":"single","question":"在 WPS 电子表格中，单元格区域 A1:C3 共包含（　）个单元格。","options":["A. 3","B. 6","C. 9","D. 12"],"answer":"C"},{"type":"single","question":"在 WPS 电子表格中，A1 输入 1、A2 输入 3，选中两格后向下拖动填充柄，A3 单元格的内容是（　）。","options":["A. 3","B. 4","C. 5","D. 6"],"answer":"C"},{"type":"single","question":"在 WPS 电子表格中，进行分类汇总前应先对数据进行（　）。","options":["A. 排序","B. 求和","C. 筛选","D. 合并"],"answer":"A"},{"type":"single","question":"在 WPS 电子表格中，若要打印的每一页都出现标题行，应设置（　）。","options":["A. 打印区域","B. 打印标题","C. 页眉页脚","D. 分页预览"],"answer":"B"},{"type":"single","question":"在 WPS 电子表格的公式 =B2*C2 中，B2 和 C2 属于（　）。","options":["A. 绝对引用","B. 相对引用","C. 混合引用","D. 三维引用"],"answer":"B"},{"type":"single","question":"在 WPS 电子表格中，输入公式时必须以（　）开头。","options":["A. +","B. =","C. #","D. @"],"answer":"B"},{"type":"single","question":"在 WPS 演示文稿中，要为所有幻灯片设置统一的配色和背景样式，应使用（　）功能。","options":["A. 设计（主题）","B. 切换","C. 动画","D. 放映"],"answer":"A"},{"type":"single","question":"在 WPS 演示文稿中，“切换”选项卡主要用于设置（　）。","options":["A. 幻灯片之间的过渡效果","B. 对象内部的动画效果","C. 幻灯片大小","D. 字体格式"],"answer":"A"},{"type":"single","question":"在 WPS 演示文稿中，从第一张幻灯片开始放映，可按（　）键。","options":["A. F5","B. Shift+F5","C. F1","D. F4"],"answer":"A"},{"type":"single","question":"在 WPS 演示文稿放映过程中单击鼠标右键，可以（　）。","options":["A. 直接切换到下一张且无法返回","B. 打开快捷菜单，选择“下一张”“结束放映”等命令","C. 删除当前幻灯片","D. 保存文件"],"answer":"B"},{"type":"single","question":"计算机网络最主要的功能是（　）。","options":["A. 提高运算速度","B. 资源共享和信息传递","C. 增大存储容量","D. 节省电能"],"answer":"B"},{"type":"single","question":"在局域网中，IP 地址 192.168.1.1 属于（　）类地址。","options":["A. A","B. B","C. C","D. D"],"answer":"C"},{"type":"single","question":"域名 www.edu.cn 中，表示国家或地区的是（　）。","options":["A. www","B. edu","C. cn","D. 都不表示"],"answer":"C"},{"type":"single","question":"目前家庭宽带接入最常用的传输介质是（　）。","options":["A. 双绞线","B. 同轴电缆","C. 光纤","D. 电话线"],"answer":"C"},{"type":"single","question":"下列选项中，属于合法电子邮件地址的是（　）。","options":["A. zhangsan.163.com","B. zhangsan@163.com","C. zhangsan#163.com","D. @163.com"],"answer":"B"},{"type":"single","question":"下列选项中，不属于计算机病毒主要特征的是（　）。","options":["A. 传染性","B. 潜伏性","C. 可触发性","D. 开放性"],"answer":"D"},{"type":"single","question":"预防计算机病毒最有效的措施是（　）。","options":["A. 定期重装操作系统","B. 安装杀毒软件并及时更新病毒库","C. 不使用任何 U 盘","D. 关闭显示器"],"answer":"B"},{"type":"single","question":"下列做法中，符合信息伦理要求的是（　）。","options":["A. 未经允许转发他人隐私照片","B. 使用正版软件并尊重他人知识产权","C. 编造虚假信息吸引流量","D. 破解他人账号密码"],"answer":"B"},{"type":"single","question":"为防止重要数据因硬件故障丢失，最有效的做法是（　）。","options":["A. 把文件都放在桌面","B. 定期备份数据","C. 增大内存容量","D. 经常清理磁盘"],"answer":"B"},{"type":"single","question":"防火墙的主要作用是（　）。","options":["A. 防止计算机受潮","B. 过滤进出网络的数据，控制网络访问","C. 提高 CPU 主频","D. 增加硬盘容量"],"answer":"B"},{"type":"single","question":"在 WPS 电子表格中，根据条件是否成立返回不同结果的函数是（　）。","options":["A. IF","B. SUM","C. MAX","D. COUNT"],"answer":"A"},{"type":"single","question":"在 WPS 电子表格中，函数的各个参数之间用（　）分隔。","options":["A. 句号","B. 逗号","C. 冒号","D. 空格"],"answer":"B"},{"type":"single","question":"工作簿与工作表的关系是（　）。","options":["A. 一个工作簿只能有一张工作表","B. 一个工作簿可以包含多张工作表","C. 一张工作表可以包含多个工作簿","D. 两者没有关系"],"answer":"B"},{"type":"single","question":"在 WPS 电子表格中，冻结窗格的作用是（　）。","options":["A. 保护单元格不被修改","B. 使标题行或标题列在滚动时保持可见","C. 隐藏单元格内容","D. 锁定整个工作表"],"answer":"B"},{"type":"single","question":"在 WPS 文字中，插入分页符可以（　）。","options":["A. 通过“插入”选项卡实现","B. 按 Ctrl+Enter 实现","C. 两种方法都可以","D. 两种方法都不可以"],"answer":"C"},{"type":"single","question":"在 WPS 文字中，自动生成目录前应先对各级标题（　）。","options":["A. 设置项目符号","B. 应用标题样式（设置大纲级别）","C. 添加页眉","D. 添加批注"],"answer":"B"},{"type":"single","question":"在 WPS 文字中，“修订”和“批注”功能位于（　）选项卡中。","options":["A. 开始","B. 插入","C. 审阅","D. 视图"],"answer":"C"},{"type":"single","question":"二进制数 1101101 转换为十进制数是（　）。","options":["A. 105","B. 107","C. 109","D. 111"],"answer":"C"},{"type":"single","question":"十进制数 255 转换为十六进制数是（　）。","options":["A. FF","B. FE","C. 15F","D. 1FF"],"answer":"A"},{"type":"single","question":"在 GB2312 编码中，一个汉字通常占用（　）个字节。","options":["A. 1","B. 2","C. 3","D. 4"],"answer":"B"},{"type":"single","question":"下列关于 ROM 的说法正确的是（　）。","options":["A. 只能读出不能随意写入","B. 断电后信息全部丢失","C. 属于外存储器","D. 容量比硬盘大"],"answer":"A"},{"type":"judge","question":"计算机中二进制数的特点是“逢二进一”，常用 0 和 1 表示数据。","options":[],"answer":"对"},{"type":"judge","question":"删除一个快捷方式时，快捷方式所指向的对象会一同被删除。","options":[],"answer":"错"},{"type":"judge","question":"WPS 文字处理软件中可以设置文档密码保护功能，但 WPS 电子表格不可以。","options":[],"answer":"错"},{"type":"judge","question":"WPS 文字处理软件中可以对选定的文字或数值进行排序。","options":[],"answer":"对"},{"type":"judge","question":"WPS 文字处理软件的表格中不能绘制斜线表头。","options":[],"answer":"错"},{"type":"judge","question":"WPS 电子表格若不设置边框，打印出来的工作表是没有表格线的。","options":[],"answer":"对"},{"type":"judge","question":"WPS 电子表格的一个工作簿默认有 5 个工作表。","options":[],"answer":"错"},{"type":"judge","question":"WPS 电子表格中，行号用字母表示，列标用数字表示。","options":[],"answer":"错"},{"type":"judge","question":"不能在不同的工作簿之间移动和复制工作表。","options":[],"answer":"错"},{"type":"judge","question":"WPS 演示文稿的幻灯片可以插入音频和视频等多媒体信息。","options":[],"answer":"对"},{"type":"judge","question":"1GB 等于 1024MB。","options":[],"answer":"对"},{"type":"judge","question":"CPU 的主频越高，计算机的运算速度通常越快。","options":[],"answer":"对"},{"type":"judge","question":"显示器属于输入设备。","options":[],"answer":"错"},{"type":"judge","question":"计算机中所有数据都是以二进制形式存储和处理的。","options":[],"answer":"对"},{"type":"judge","question":"回收站中被删除的文件在一定条件下可以还原。","options":[],"answer":"对"},{"type":"judge","question":"在 WPS 电子表格中，公式 =A1+B1 与 =SUM(A1:B1) 的计算结果相同。","options":[],"answer":"对"},{"type":"judge","question":"在 WPS 电子表格中，单元格的列标用字母表示，行号用数字表示。","options":[],"answer":"对"},{"type":"judge","question":"在 WPS 文字中，页眉页脚的内容只能在每一页分别单独输入。","options":[],"answer":"错"},{"type":"judge","question":"WPS 演示文稿放映时，按 Esc 键可以结束放映。","options":[],"answer":"对"},{"type":"judge","question":"在 WPS 演示文稿中，幻灯片切换效果与对象动画效果是同一个概念。","options":[],"answer":"错"},{"type":"judge","question":"计算机病毒只能通过 U 盘传播。","options":[],"answer":"错"},{"type":"judge","question":"安装了杀毒软件后，计算机就不会再感染任何病毒。","options":[],"answer":"错"},{"type":"judge","question":"未经他人同意，在网络上公开他人姓名、电话等个人信息，属于侵犯隐私。","options":[],"answer":"对"},{"type":"judge","question":"操作系统是最基本的系统软件，是用户与计算机硬件之间的接口。","options":[],"answer":"对"},{"type":"judge","question":"内存中的数据在断电后会全部丢失。","options":[],"answer":"对"},{"type":"judge","question":"同一台计算机的 IP 地址在任何情况下都不能改变。","options":[],"answer":"错"},{"type":"judge","question":"电子邮件地址中必须包含“@”符号。","options":[],"answer":"对"},{"type":"judge","question":"在电子表格中，排序只能按照一个关键字进行。","options":[],"answer":"错"},{"type":"judge","question":"云计算意味着用户的数据和应用都只能在本地计算机上运行。","options":[],"answer":"错"},{"type":"judge","question":"大数据的特征通常概括为数据量大、类型多样、处理速度快、价值密度低。","options":[],"answer":"对"},{"type":"fill","question":"计算机存储中，2GB 等于 ______ MB。","options":[],"answer":"2048"},{"type":"fill","question":"在计算机的进制转换中，十进制数 15 转换为十六进制数为 ______，转换为八进制数为 ______。","options":[],"answer":"F；17"},{"type":"fill","question":"计算机软件分为系统软件和应用软件，Windows 11 属于 ______ 软件，WPS 文字处理属于 ______ 软件。","options":[],"answer":"系统；应用"},{"type":"fill","question":"在 WPS 文字处理软件中，U 按钮代表 ______ 功能，X² 按钮代表 ______ 功能。","options":[],"answer":"下划线；上标"},{"type":"fill","question":"计算机操作中，复制、粘贴的快捷键分别为 ______、______。","options":[],"answer":"Ctrl+C；Ctrl+V"},{"type":"fill","question":"在 WPS 电子表格中，单元格的引用方式包括相对引用、______ 和混合引用。","options":[],"answer":"绝对引用"},{"type":"fill","question":"在 WPS 电子表格中，对一组数值进行排名的函数为 ______，求算术平均值的函数为 ______。","options":[],"answer":"RANK；AVERAGE"},{"type":"fill","question":"WPS 演示文稿中有三种母版，分别是幻灯片母版、______ 母版和备注母版。","options":[],"answer":"讲义"},{"type":"fill","question":"计算机发展的第一阶段的核心元器件是 ______，第二阶段的核心元器件是 ______。","options":[],"answer":"电子管；晶体管"},{"type":"fill","question":"在 WPS 电子表格中，绝对引用的符号是 ______，在绝对引用与相对引用之间切换的快捷键是 ______。","options":[],"answer":"$；F4"},{"type":"fill","question":"1GB 等于 ______ MB，1MB 等于 ______ KB。","options":[],"answer":"1024；1024"},{"type":"fill","question":"计算机硬件系统由运算器、控制器、存储器、输入设备和 ______ 五部分组成。","options":[],"answer":"输出设备"},{"type":"fill","question":"十进制数 20 转换为二进制数为 ______，转换为十六进制数为 ______。","options":[],"answer":"10100；14"},{"type":"fill","question":"二进制数 1010 转换为十进制数为 ______，转换为十六进制数为 ______。","options":[],"answer":"10；A"},{"type":"fill","question":"CPU 的中文名称是 ______，RAM 的中文名称是 ______。","options":[],"answer":"中央处理器；随机存储器"},{"type":"fill","question":"在 WPS 文字中，复制和剪切选中文本的快捷键分别是 ______ 和 ______。","options":[],"answer":"Ctrl+C；Ctrl+X"},{"type":"fill","question":"在 WPS 文字中，保存文档和打印文档的快捷键分别是 ______ 和 ______。","options":[],"answer":"Ctrl+S；Ctrl+P"},{"type":"fill","question":"在 WPS 电子表格中，求和的函数是 ______，求最大值的函数是 ______。","options":[],"answer":"SUM；MAX"},{"type":"fill","question":"在 WPS 电子表格中，$A$1 属于 ______ 引用，A1 属于 ______ 引用。","options":[],"answer":"绝对；相对"},{"type":"fill","question":"WPS 电子表格文件默认的扩展名是 ______，WPS 文字文件默认的扩展名是 ______。","options":[],"answer":".xlsx；.docx"},{"type":"fill","question":"在 WPS 演示文稿中，从当前幻灯片开始放映的快捷键是 ______，结束放映可按 ______ 键。","options":[],"answer":"Shift+F5；Esc"},{"type":"fill","question":"计算机网络按覆盖范围可分为局域网、城域网和 ______。","options":[],"answer":"广域网"},{"type":"fill","question":"在 Internet 中，把域名解析为 IP 地址的系统称为 ______。","options":[],"answer":"DNS（域名系统）"},{"type":"fill","question":"计算机病毒具有传染性、潜伏性、破坏性和 ______ 等特点。","options":[],"answer":"可触发性"},{"type":"fill","question":"我国目前广泛使用的汉字编码标准是 ______，它用 ______ 个字节表示一个汉字。","options":[],"answer":"GB2312；2"},{"type":"fill","question":"Windows 中，全选和撤销的快捷键分别是 ______ 和 ______。","options":[],"answer":"Ctrl+A；Ctrl+Z"},{"type":"fill","question":"Windows 中，用于临时存放剪切和复制内容的区域称为 ______。","options":[],"answer":"剪贴板"},{"type":"fill","question":"计算机中，1 个字节等于 ______ 个二进制位，1KB 等于 ______ 个字节。","options":[],"answer":"8；1024"},{"type":"fill","question":"在 WPS 电子表格中，若 A1=80、A2=90，则公式 =AVERAGE(A1:A2) 的结果为 ______，=MAX(A1:A2) 的结果为 ______。","options":[],"answer":"85；90"},{"type":"fill","question":"信息素养通常包括信息意识、信息知识、信息能力和 ______ 四个方面。","options":[],"answer":"信息伦理"}]};
+        const setupPanel = document.getElementById('setupPanel');
+        const quizSection = document.getElementById('quizSection');
+        const poolInfo = document.getElementById('poolInfo');
+        const paperNotes = document.getElementById('paperNotes');
+        const container = document.getElementById('questionsContainer');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultPanel = document.getElementById('resultPanel');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const backBtn = document.getElementById('backBtn');
+        const countSingle = document.getElementById('countSingle');
+        const countFill = document.getElementById('countFill');
+        const countJudge = document.getElementById('countJudge');
+        const countShort = document.getElementById('countShort');
+        const countProgram = document.getElementById('countProgram');
+
+        let currentQuestions = [];
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function groupByType(questions) {
+            const groups = { single: [], fill: [], judge: [], short: [], program: [] };
+            questions.forEach(q => {
+                const t = groups[q.type] ? q.type : 'short';
+                groups[t].push(q);
+            });
+            return groups;
+        }
+
+        function shuffle(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function initPoolInfo() {
+            const groups = groupByType(paperData.questions);
+            const names = { single: '单选', fill: '填空', judge: '判断', short: '简答', program: '编程' };
+            const parts = Object.keys(groups).map(t => names[t] + ' ' + groups[t].length + ' 题');
+            poolInfo.textContent = '📚 题库总量：' + paperData.questions.length + ' 题（' + parts.join(' / ') + '）';
+        }
+
+        function samplePaper(counts) {
+            const groups = groupByType(paperData.questions);
+            const picked = [];
+            const notes = [];
+            const names = { single: '单选题', fill: '填空题', judge: '判断题', short: '简答题', program: '编程题' };
+            Object.keys(counts).forEach(type => {
+                const want = Math.max(0, parseInt(counts[type], 10) || 0);
+                if (want === 0) return;
+                const pool = groups[type] || [];
+                if (pool.length === 0) { notes.push(names[type] + '：题库中无此类题目，已跳过'); return; }
+                const take = Math.min(want, pool.length);
+                if (want > pool.length) notes.push(names[type] + '：要求 ' + want + ' 题，题库仅 ' + pool.length + ' 题，已全部抽取');
+                shuffle(pool).slice(0, take).forEach(q => picked.push(q));
+            });
+            const order = ['single', 'fill', 'judge', 'short', 'program'];
+            picked.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
+            return { questions: picked, notes };
+        }
+
+        function getCounts() {
+            return {
+                single: parseInt(countSingle.value, 10) || 0,
+                fill: parseInt(countFill.value, 10) || 0,
+                judge: parseInt(countJudge.value, 10) || 0,
+                short: parseInt(countShort.value, 10) || 0,
+                program: parseInt(countProgram.value, 10) || 0
+            };
+        }
+
+        function renderQuiz(questions, notes) {
+            currentQuestions = questions;
+            container.innerHTML = '';
+            resultPanel.innerHTML = '';
+            resultPanel.classList.add('hidden');
+            scoreDisplay.textContent = '未提交';
+            if (notes && notes.length > 0) {
+                paperNotes.style.display = 'block';
+                paperNotes.innerHTML = '<strong>⚠️ 抽题提示：</strong><br>' + notes.map(n => '• ' + escapeHtml(n)).join('<br>');
+            } else {
+                paperNotes.style.display = 'none';
+                paperNotes.innerHTML = '';
+            }
+            const typeMap = { single: '单选题', fill: '填空题', judge: '判断题', short: '简答题', program: '编程题' };
+            questions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                const typeLabel = typeMap[q.type] || q.type;
+                let questionHtml = '<div class="question-type">' + typeLabel + '</div><div class="question-text">' + escapeHtml(q.question) + '</div>';
+                if (q.type === 'single') {
+                    questionHtml += '<div class="options">';
+                    q.options.forEach((opt, optIdx) => {
+                        const inputId = 'q_' + idx + '_opt_' + optIdx;
+                        questionHtml += '<label class="option-item" for="' + inputId + '">' +
+                            '<input type="radio" name="q_' + idx + '" id="' + inputId + '" value="' + escapeHtml(opt.charAt(0)) + '">' +
+                            '<span>' + escapeHtml(opt) + '</span></label>';
+                    });
+                    questionHtml += '</div>';
+                } else if (q.type === 'judge') {
+                    questionHtml += '<div class="judge-options">' +
+                        '<label class="judge-option"><input type="radio" name="q_' + idx + '" value="对"> 对</label>' +
+                        '<label class="judge-option"><input type="radio" name="q_' + idx + '" value="错"> 错</label>' +
+                        '</div>';
+                } else if (q.type === 'fill') {
+                    questionHtml += '<input type="text" class="fill-input" placeholder="请输入答案" data-index="' + idx + '">';
+                } else if (q.type === 'short') {
+                    questionHtml += '<textarea class="short-input" placeholder="请输入你的答案" data-index="' + idx + '"></textarea>';
+                } else if (q.type === 'program') {
+                    questionHtml += '<textarea class="code-input" placeholder="编写代码..." data-index="' + idx + '"></textarea>';
+                } else {
+                    questionHtml += '<p style="color: gray;">[未知题型]</p>';
+                }
+                card.innerHTML = questionHtml;
+                container.appendChild(card);
+            });
+        }
+
+        function collectAnswers() {
+            const answers = new Array(currentQuestions.length).fill(null);
+            currentQuestions.forEach((q, idx) => {
+                if (q.type === 'single' || q.type === 'judge') {
+                    const selected = document.querySelector('input[name="q_' + idx + '"]:checked');
+                    answers[idx] = selected ? selected.value : null;
+                } else if (q.type === 'fill' || q.type === 'short' || q.type === 'program') {
+                    const el = document.querySelector('.fill-input[data-index="' + idx + '"], .short-input[data-index="' + idx + '"], .code-input[data-index="' + idx + '"]');
+                    answers[idx] = el ? el.value.trim() : '';
+                }
+            });
+            return answers;
+        }
+
+        function gradeAndShow() {
+            const answers = collectAnswers();
+            let objectiveScore = 0, objectiveTotal = 0;
+            const detailList = [];
+            currentQuestions.forEach((q, idx) => {
+                const userAns = answers[idx];
+                const isObjective = (q.type === 'single' || q.type === 'fill' || q.type === 'judge');
+                if (isObjective) {
+                    objectiveTotal++;
+                    let correct = false;
+                    const correctAns = q.answer || '';
+                    if (q.type === 'single' || q.type === 'judge') correct = (userAns === correctAns);
+                    else if (q.type === 'fill') correct = (userAns || '').trim().toLowerCase() === correctAns.trim().toLowerCase();
+                    if (correct) objectiveScore++;
+                    detailList.push({ index: idx, type: q.type, question: q.question, userAnswer: userAns, correctAnswer: correctAns, isCorrect: correct, objective: true });
+                } else {
+                    detailList.push({ index: idx, type: q.type, question: q.question, userAnswer: userAns, correctAnswer: q.answer || '', isCorrect: null, objective: false });
+                }
+            });
+            scoreDisplay.textContent = '客观题得分: ' + objectiveScore + ' / ' + objectiveTotal;
+            let resultHtml = '<h2>📊 答题结果</h2><div class="score-badge">' + objectiveScore + ' / ' + objectiveTotal + '</div><p style="color:#475569;">仅客观题（单选、填空、判断）自动批改，主观题请对照参考答案。</p>';
+            detailList.forEach(item => {
+                let statusIcon = item.objective ? (item.isCorrect ? '✅' : '❌') : '📝';
+                let answerDisplay = '';
+                if (item.objective) {
+                    answerDisplay = '<div style="margin-top:6px; font-size:0.9rem;">你的答案: <strong>' + escapeHtml(item.userAnswer || '未作答') + '</strong>';
+                    if (!item.isCorrect) answerDisplay += ' | 正确答案: <strong style="color:#0f766e;">' + escapeHtml(item.correctAnswer) + '</strong>';
+                    answerDisplay += '</div>';
+                } else {
+                    answerDisplay = '<div style="margin-top:8px;"><div style="font-size:0.85rem; color:#475569;">参考答案：</div><div class="subjective-answer">' + escapeHtml(item.correctAnswer || '无') + '</div></div>';
+                }
+                resultHtml += '<div class="check-item"><div style="min-width:28px; font-size:1.1rem;">' + statusIcon + '</div><div style="flex:1;"><div style="font-weight:500;">' + escapeHtml(item.question) + '</div><div style="font-size:0.8rem; color:#64748b;">题型：' + item.type + '</div>' + answerDisplay + '</div></div>';
+            });
+            resultPanel.innerHTML = resultHtml;
+            resultPanel.classList.remove('hidden');
+            resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function startQuiz() {
+            const counts = getCounts();
+            const total = counts.single + counts.fill + counts.judge + counts.short + counts.program;
+            if (total === 0) { alert('请至少设置一种题型的抽题数量（大于 0）'); return; }
+            const { questions, notes } = samplePaper(counts);
+            if (questions.length === 0) { alert('抽题结果为空，请检查题型数量设置'); return; }
+            setupPanel.classList.add('hidden');
+            quizSection.classList.remove('hidden');
+            renderQuiz(questions, notes);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToSetup() {
+            quizSection.classList.add('hidden');
+            setupPanel.classList.remove('hidden');
+            scoreDisplay.textContent = '未开始';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        startBtn.addEventListener('click', startQuiz);
+        backBtn.addEventListener('click', backToSetup);
+        submitBtn.addEventListener('click', gradeAndShow);
+
+        initPoolInfo();
+    })();
+</script>
+</body>
+</html>
