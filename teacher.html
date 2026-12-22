@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>题库组卷 · 教师端 (纯离线)</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+      }
+      body {
+        background: #f1f5f9;
+        margin: 0;
+        padding: 2rem 1rem;
+        display: flex;
+        justify-content: center;
+      }
+      .admin-container {
+        max-width: 1300px;
+        width: 100%;
+        background: white;
+        border-radius: 28px;
+        box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.15);
+        padding: 2rem 2rem 2.5rem;
+      }
+      h1 {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 0;
+        margin-bottom: 0.25rem;
+      }
+      h1 small {
+        font-size: 0.9rem;
+        font-weight: 400;
+        color: #64748b;
+        background: #e9eef3;
+        padding: 0.2rem 1rem;
+        border-radius: 40px;
+        margin-left: 10px;
+      }
+      .subtitle {
+        color: #475569;
+        margin-bottom: 2rem;
+        border-left: 4px solid #3b82f6;
+        padding-left: 1rem;
+        font-size: 0.95rem;
+      }
+      .upload-section {
+        background: #f8fafc;
+        border-radius: 20px;
+        padding: 1.8rem 2rem;
+        border: 1px dashed #cbd5e1;
+        margin-bottom: 2rem;
+        transition: background 0.2s;
+      }
+      .upload-section:hover {
+        background: #f1f5f9;
+      }
+      .file-label {
+        display: inline-block;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        padding: 0.8rem 2rem;
+        border-radius: 60px;
+        font-weight: 500;
+        color: #1e293b;
+        cursor: pointer;
+        transition: 0.15s;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+        margin-right: 1rem;
+      }
+      .file-label:hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+      }
+      input[type="file"] {
+        display: none;
+      }
+      .btn {
+        background: #0f172a;
+        border: none;
+        color: white;
+        font-weight: 500;
+        padding: 0.8rem 2rem;
+        border-radius: 60px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: 0.15s;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid transparent;
+      }
+      .btn-primary {
+        background: #2563eb;
+      }
+      .btn-primary:hover {
+        background: #1d4ed8;
+      }
+      .btn-secondary {
+        background: #ffffff;
+        color: #1e293b;
+        border: 1px solid #cbd5e1;
+        box-shadow: none;
+      }
+      .btn-secondary:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 1.5rem 0 1rem;
+      }
+      .preview-header h2 {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #0f172a;
+        margin: 0;
+      }
+      .paper-info {
+        background: #eef2ff;
+        border-radius: 40px;
+        padding: 0.3rem 1.2rem;
+        font-size: 0.85rem;
+        color: #1e40af;
+        font-weight: 500;
+      }
+      .preview-area {
+        background: #ffffff;
+        border-radius: 18px;
+        border: 1px solid #e2e8f0;
+        padding: 0.5rem 1.5rem 1.5rem;
+        max-height: 380px;
+        overflow-y: auto;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.01);
+      }
+      .question-item {
+        padding: 0.9rem 0.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .question-item:last-child {
+        border-bottom: none;
+      }
+      .q-type-badge {
+        background: #e2e8f0;
+        padding: 0.2rem 0.8rem;
+        border-radius: 40px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #1e293b;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+        margin-top: 2px;
+      }
+      .q-content {
+        flex: 1;
+        color: #1e293b;
+        line-height: 1.5;
+      }
+      .q-options {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 6px;
+        color: #475569;
+        font-size: 0.85rem;
+      }
+      .q-answer {
+        color: #0f766e;
+        font-weight: 500;
+        background: #ecfdf5;
+        padding: 0.15rem 0.6rem;
+        border-radius: 40px;
+        font-size: 0.75rem;
+        display: inline-block;
+        margin-top: 6px;
+      }
+      .empty-preview {
+        text-align: center;
+        color: #94a3b8;
+        padding: 2.5rem 0;
+        font-style: italic;
+      }
+      .action-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+        margin-top: 1.8rem;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 1.8rem;
+      }
+      .generated-link {
+        background: #f0f9ff;
+        border-radius: 40px;
+        padding: 0.5rem 1.5rem;
+        color: #0369a1;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid #bae6fd;
+        margin-left: auto;
+      }
+      .generated-link a {
+        color: #1e40af;
+        text-decoration: none;
+        font-weight: 600;
+        background: white;
+        padding: 0.3rem 1rem;
+        border-radius: 40px;
+        border: 1px solid #bae6fd;
+        transition: 0.1s;
+      }
+      .generated-link a:hover {
+        background: #e0f2fe;
+      }
+      .footer-note {
+        color: #94a3b8;
+        font-size: 0.8rem;
+        margin-top: 1rem;
+        text-align: right;
+      }
+      .loading {
+        color: #2563eb;
+        font-weight: 500;
+      }
+      .parse-hint {
+        background: #fef9c3;
+        border-radius: 12px;
+        padding: 0.8rem 1.2rem;
+        margin: 0.5rem 0;
+        color: #854d0e;
+        font-size: 0.85rem;
+        border-left: 4px solid #eab308;
+      }
+      .compose-section {
+        background: #f0f9ff;
+        border-radius: 20px;
+        padding: 1.5rem 2rem;
+        border: 1px solid #bae6fd;
+        margin-bottom: 2rem;
+      }
+      .compose-section h3 {
+        margin: 0 0 1rem;
+        font-size: 1.1rem;
+        color: #0369a1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .compose-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        align-items: flex-end;
+      }
+      .compose-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .compose-field label {
+        font-size: 0.82rem;
+        color: #475569;
+        font-weight: 500;
+      }
+      .compose-field input {
+        width: 110px;
+        padding: 0.55rem 0.8rem;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
+        font-size: 0.95rem;
+        background: white;
+      }
+      .compose-field input:focus {
+        outline: 2px solid #3b82f6;
+        border-color: transparent;
+      }
+      .compose-note {
+        font-size: 0.8rem;
+        color: #64748b;
+        margin-top: 0.8rem;
+        line-height: 1.6;
+      }
+      .compose-actions {
+        display: flex;
+        gap: 0.8rem;
+        align-items: center;
+        margin-left: auto;
+      }
+      .pool-summary {
+        font-size: 0.82rem;
+        color: #0f766e;
+        background: #ecfdf5;
+        padding: 0.4rem 1rem;
+        border-radius: 40px;
+        display: inline-block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="admin-container">
+      <h1>
+        📦 题库组卷 · 教师端
+        <small>纯离线 · Word上传 · 生成学生端随机组卷答题页</small>
+      </h1>
+      <div class="subtitle">
+        完全离线运行，不依赖任何CDN。上传Word题库（.docx），设置默认抽题数量，生成学生端HTML——学生打开后可自行选择题型数量再随机组卷作答。
+      </div>
+
+      <!-- 上传区域 -->
+      <div class="upload-section">
+        <div
+          style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"
+        >
+          <label for="wordUpload" class="file-label">
+            📄 选择题库Word文件 (.docx)
+          </label>
+          <input
+            type="file"
+            id="wordUpload"
+            accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          />
+          <button
+            class="btn btn-secondary"
+            id="loadSampleBtn"
+            style="margin-left: auto"
+          >
+            ⚡ 加载示例题库
+          </button>
+        </div>
+        <div style="margin-top: 12px; color: #64748b; font-size: 0.85rem">
+          支持 .docx
+          格式（2007+）。docx本质是ZIP+XML，浏览器原生API即可解压，无需联网。
+        </div>
+        <div class="parse-hint">
+          <strong>📌 Word 排版约定（用于自动解析）：</strong><br />
+          • 每道题以「数字+点」开头，如 <code>1. 题目内容</code><br />
+          • 单选题：题干后换行，选项以 A. B. C. D. 开头，答案写
+          <code>答案：C</code><br />
+          • 填空题：题干中用下划线 <code>______</code> 表示空位，答案写
+          <code>答案：xxx</code><br />
+          • 判断题：答案写 <code>答案：对</code> 或 <code>答案：错</code><br />
+          • 简答题/编程题：题干后写 <code>答案：</code> 后接参考答案
+        </div>
+      </div>
+
+      <!-- 默认抽题数量（会写入学生端，作为初始值） -->
+      <div class="compose-section">
+        <h3>🎲 学生端默认抽题设置</h3>
+        <div class="compose-grid">
+          <div class="compose-field">
+            <label>单选题数量</label>
+            <input type="number" id="countSingle" min="0" value="5" step="1" />
+          </div>
+          <div class="compose-field">
+            <label>填空题数量</label>
+            <input type="number" id="countFill" min="0" value="5" step="1" />
+          </div>
+          <div class="compose-field">
+            <label>判断题数量</label>
+            <input type="number" id="countJudge" min="0" value="5" step="1" />
+          </div>
+          <div class="compose-field">
+            <label>简答题数量</label>
+            <input type="number" id="countShort" min="0" value="2" step="1" />
+          </div>
+          <div class="compose-field">
+            <label>编程题数量</label>
+            <input type="number" id="countProgram" min="0" value="1" step="1" />
+          </div>
+          <div class="compose-actions">
+            <button class="btn btn-secondary" id="resampleBtn" disabled>
+              🔄 按此数量试抽预览
+            </button>
+          </div>
+        </div>
+        <div class="compose-note">
+          这里的数量只是<strong>学生端打开时的默认值</strong>，学生可以在答题页自己修改后再抽题。<br />
+          教师端也可以点「试抽预览」看看当前数量会抽出什么题目。
+        </div>
+        <div
+          id="poolSummary"
+          class="pool-summary"
+          style="margin-top: 0.8rem; display: none"
+        ></div>
+      </div>
+
+      <!-- 预览区域 -->
+      <div class="preview-header">
+        <h2>📋 试抽预览（教师端查看）</h2>
+        <span class="paper-info" id="paperMeta">未加载题库</span>
+      </div>
+      <div class="preview-area" id="previewArea">
+        <div class="empty-preview">
+          暂无试卷，请上传Word题库或点击“加载示例题库”
+        </div>
+      </div>
+
+      <!-- 操作栏 -->
+      <div class="action-bar">
+        <button class="btn btn-primary" id="generateBtn" disabled>
+          ⬇️ 生成学生端答题HTML（含抽题设置）
+        </button>
+        <div
+          class="generated-link"
+          id="generatedLinkContainer"
+          style="display: none"
+        >
+          <span>✅ 已生成</span>
+          <a href="#" id="downloadHtmlLink" download="离线答题.html"
+            >点击下载答题文件</a
+          >
+        </div>
+      </div>
+      <div class="footer-note">100% 离线运行 · 无外部依赖 · 成绩本地计算</div>
+    </div>
+
+    <script>
+      (function () {
+        // ========== 纯离线 docx 解析 ==========
+        const supportsDecompression =
+          typeof DecompressionStream !== "undefined";
+
+        async function extractFileFromZip(zipBuffer, targetFileName) {
+          const view = new DataView(zipBuffer);
+          const bytes = new Uint8Array(zipBuffer);
+          let eocdOffset = -1;
+          for (let i = bytes.length - 22; i >= 0; i--) {
+            if (view.getUint32(i, true) === 0x06054b50) {
+              eocdOffset = i;
+              break;
+            }
+          }
+          if (eocdOffset === -1) throw new Error("无效的ZIP文件（未找到EOCD）");
+          const cdEntries = view.getUint16(eocdOffset + 10, true);
+          const cdOffset = view.getUint32(eocdOffset + 16, true);
+          let offset = cdOffset;
+          for (let i = 0; i < cdEntries; i++) {
+            if (view.getUint32(offset, true) !== 0x02014b50) break;
+            const compressionMethod = view.getUint16(offset + 10, true);
+            const compressedSize = view.getUint32(offset + 20, true);
+            const fileNameLen = view.getUint16(offset + 28, true);
+            const extraLen = view.getUint16(offset + 30, true);
+            const commentLen = view.getUint16(offset + 32, true);
+            const localHeaderOffset = view.getUint32(offset + 42, true);
+            const fileNameBytes = bytes.slice(
+              offset + 46,
+              offset + 46 + fileNameLen,
+            );
+            const fileName = new TextDecoder().decode(fileNameBytes);
+            if (fileName === targetFileName) {
+              const localView = new DataView(zipBuffer);
+              if (localView.getUint32(localHeaderOffset, true) !== 0x04034b50)
+                throw new Error("无效的本地文件头");
+              const localFileNameLen = localView.getUint16(
+                localHeaderOffset + 26,
+                true,
+              );
+              const localExtraLen = localView.getUint16(
+                localHeaderOffset + 28,
+                true,
+              );
+              const dataStart =
+                localHeaderOffset + 30 + localFileNameLen + localExtraLen;
+              const compressedData = bytes.slice(
+                dataStart,
+                dataStart + compressedSize,
+              );
+              if (compressionMethod === 0) return compressedData;
+              if (compressionMethod === 8) {
+                if (!supportsDecompression)
+                  throw new Error(
+                    "当前浏览器不支持DecompressionStream，无法解压ZIP。请使用Chrome/Edge/Firefox/Safari较新版本。",
+                  );
+                const ds = new DecompressionStream("deflate-raw");
+                const writer = ds.writable.getWriter();
+                writer.write(compressedData);
+                writer.close();
+                const reader = ds.readable.getReader();
+                const chunks = [];
+                while (true) {
+                  const { done, value } = await reader.read();
+                  if (done) break;
+                  chunks.push(value);
+                }
+                const totalLen = chunks.reduce((acc, c) => acc + c.length, 0);
+                const result = new Uint8Array(totalLen);
+                let pos = 0;
+                for (const c of chunks) {
+                  result.set(c, pos);
+                  pos += c.length;
+                }
+                return result;
+              }
+              throw new Error("不支持的压缩方法: " + compressionMethod);
+            }
+            offset += 46 + fileNameLen + extraLen + commentLen;
+          }
+          throw new Error("未在ZIP中找到文件: " + targetFileName);
+        }
+
+        function extractTextFromDocXml(xmlBytes) {
+          const xmlText = new TextDecoder("utf-8").decode(xmlBytes);
+          const paragraphs = xmlText.split(/<\/w:p>/);
+          const lines = [];
+          for (const para of paragraphs) {
+            const tRegex = /<w:t[^>]*>([^<]*)<\/w:t>/g;
+            let tMatch;
+            let paraText = "";
+            while ((tMatch = tRegex.exec(para)) !== null) paraText += tMatch[1];
+            paraText = paraText
+              .replace(/&amp;/g, "&")
+              .replace(/&lt;/g, "<")
+              .replace(/&gt;/g, ">")
+              .replace(/&quot;/g, '"')
+              .replace(/&apos;/g, "'");
+            if (paraText.trim().length > 0 || paraText.includes("\n"))
+              lines.push(paraText);
+          }
+          return lines.join("\n");
+        }
+
+        async function docxToText(arrayBuffer) {
+          if (!supportsDecompression)
+            throw new Error(
+              "当前浏览器不支持DecompressionStream，无法离线解压docx。请使用Chrome/Edge/Firefox/Safari较新版本。",
+            );
+          const docXmlBytes = await extractFileFromZip(
+            arrayBuffer,
+            "word/document.xml",
+          );
+          return extractTextFromDocXml(docXmlBytes);
+        }
+
+        // ========== 全局状态 ==========
+        let bankPaper = null;
+        let currentPaper = null;
+        let generatedBlob = null;
+
+        const wordInput = document.getElementById("wordUpload");
+        const loadSampleBtn = document.getElementById("loadSampleBtn");
+        const previewArea = document.getElementById("previewArea");
+        const paperMeta = document.getElementById("paperMeta");
+        const generateBtn = document.getElementById("generateBtn");
+        const generatedLinkContainer = document.getElementById(
+          "generatedLinkContainer",
+        );
+        const downloadHtmlLink = document.getElementById("downloadHtmlLink");
+        const resampleBtn = document.getElementById("resampleBtn");
+        const poolSummary = document.getElementById("poolSummary");
+        const countSingle = document.getElementById("countSingle");
+        const countFill = document.getElementById("countFill");
+        const countJudge = document.getElementById("countJudge");
+        const countShort = document.getElementById("countShort");
+        const countProgram = document.getElementById("countProgram");
+
+        const samplePaper = {
+          title: "计算机基础题库",
+          questions: [
+            {
+              type: "single",
+              question: "以下哪个不是编程语言？",
+              options: ["A. Python", "B. Java", "C. HTML", "D. C++"],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question: "计算机中，1字节(Byte)等于多少位(bit)？",
+              options: ["A. 4", "B. 8", "C. 16", "D. 32"],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "HTTP 协议默认使用的端口号是？",
+              options: ["A. 21", "B. 22", "C. 80", "D. 443"],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question: "下列哪个是数据库管理系统？",
+              options: ["A. MySQL", "B. Linux", "C. Apache", "D. Nginx"],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "CPU 中文名称是？",
+              options: [
+                "A. 存储器",
+                "B. 中央处理器",
+                "C. 输入设备",
+                "D. 输出设备",
+              ],
+              answer: "B",
+            },
+            {
+              type: "fill",
+              question: "万维网的英文缩写是 ______。",
+              answer: "WWW",
+            },
+            {
+              type: "fill",
+              question: "在Linux中，创建目录的命令是 ______。",
+              answer: "mkdir",
+            },
+            {
+              type: "fill",
+              question: "二进制数 1010 对应的十进制数是 ______。",
+              answer: "10",
+            },
+            {
+              type: "fill",
+              question: "DNS 的中文全称是 ______。",
+              answer: "域名系统",
+            },
+            {
+              type: "judge",
+              question: "TCP协议是面向连接的可靠传输协议。",
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "一个IP地址只能对应一个域名。",
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question: "RAM 中的数据在断电后会丢失。",
+              answer: "对",
+            },
+            { type: "judge", question: "HTML 是一种编程语言。", answer: "错" },
+            {
+              type: "short",
+              question: "简述什么是云计算。",
+              answer:
+                "云计算是通过网络按需提供计算资源（服务器、存储、应用等）的服务模式，用户无需关心底层基础设施，按使用量付费。",
+            },
+            {
+              type: "short",
+              question: "简述操作系统的五大功能。",
+              answer:
+                "进程管理、内存管理、文件管理、设备管理、用户接口（作业管理）。",
+            },
+            {
+              type: "program",
+              question: "编写一个Python函数，返回两个数的和。",
+              answer: "def add(a, b):\n    return a + b",
+            },
+            {
+              type: "program",
+              question: "编写一个Python函数，判断一个数是否为偶数。",
+              answer: "def is_even(n):\n    return n % 2 == 0",
+            },
+          ],
+        };
+
+        function escapeHtml(text) {
+          if (!text) return "";
+          const div = document.createElement("div");
+          div.textContent = text;
+          return div.innerHTML;
+        }
+
+        function groupByType(questions) {
+          const groups = {
+            single: [],
+            fill: [],
+            judge: [],
+            short: [],
+            program: [],
+          };
+          questions.forEach((q) => {
+            const t = groups[q.type] ? q.type : "short";
+            groups[t].push(q);
+          });
+          return groups;
+        }
+
+        function shuffle(arr) {
+          const a = arr.slice();
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
+        }
+
+        function samplePaperFromBank(bank, counts) {
+          const groups = groupByType(bank.questions);
+          const picked = [];
+          const notes = [];
+          const typeNames = {
+            single: "单选题",
+            fill: "填空题",
+            judge: "判断题",
+            short: "简答题",
+            program: "编程题",
+          };
+          Object.keys(counts).forEach((type) => {
+            const want = Math.max(0, parseInt(counts[type], 10) || 0);
+            if (want === 0) return;
+            const pool = groups[type] || [];
+            if (pool.length === 0) {
+              notes.push(`${typeNames[type]}：题库中无此类题目，已跳过`);
+              return;
+            }
+            const take = Math.min(want, pool.length);
+            if (want > pool.length)
+              notes.push(
+                `${typeNames[type]}：要求 ${want} 题，题库仅 ${pool.length} 题，已全部抽取`,
+              );
+            shuffle(pool)
+              .slice(0, take)
+              .forEach((q) => picked.push(q));
+          });
+          const order = ["single", "fill", "judge", "short", "program"];
+          picked.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
+          return { title: bank.title || "随机试卷", questions: picked, notes };
+        }
+
+        function updatePoolSummary() {
+          if (!bankPaper) {
+            poolSummary.style.display = "none";
+            return;
+          }
+          const groups = groupByType(bankPaper.questions);
+          const typeNames = {
+            single: "单选",
+            fill: "填空",
+            judge: "判断",
+            short: "简答",
+            program: "编程",
+          };
+          const parts = Object.keys(groups).map(
+            (t) => `${typeNames[t]} ${groups[t].length} 题`,
+          );
+          poolSummary.textContent = `📚 题库总量：${bankPaper.questions.length} 题（${parts.join(" / ")}）`;
+          poolSummary.style.display = "inline-block";
+        }
+
+        function renderPreview(paper) {
+          if (!paper || !paper.questions || paper.questions.length === 0) {
+            previewArea.innerHTML =
+              '<div class="empty-preview">暂无试卷，请上传Word题库或点击“加载示例题库”</div>';
+            paperMeta.textContent = "未加载题库";
+            generateBtn.disabled = true;
+            return;
+          }
+          const total = paper.questions.length;
+          const title = paper.title || "未命名试卷";
+          paperMeta.textContent = `${title} · 共 ${total} 题`;
+          const typeMap = {
+            single: "单选题",
+            fill: "填空题",
+            judge: "判断题",
+            short: "简答题",
+            program: "编程题",
+          };
+          let html = "";
+          if (paper.notes && paper.notes.length > 0) {
+            html += `<div class="parse-hint" style="margin-bottom:0.8rem;"><strong>⚠️ 抽题提示：</strong><br>${paper.notes.map((n) => "• " + escapeHtml(n)).join("<br>")}</div>`;
+          }
+          paper.questions.forEach((q) => {
+            const typeLabel = typeMap[q.type] || q.type || "未知";
+            let optionsHtml = "";
+            if (q.options && Array.isArray(q.options) && q.options.length > 0) {
+              optionsHtml = `<div class="q-options">${q.options.map((opt) => `<span>${escapeHtml(opt)}</span>`).join("")}</div>`;
+            }
+            const answerHtml = `<div class="q-answer">${q.type === "short" || q.type === "program" ? "📌 参考答案" : "✓ 答案"}：${escapeHtml(q.answer || "无")}</div>`;
+            html += `<div class="question-item"><span class="q-type-badge">${typeLabel}</span><div class="q-content"><div>${escapeHtml(q.question || "")}</div>${optionsHtml}${answerHtml}</div></div>`;
+          });
+          previewArea.innerHTML = html;
+          generateBtn.disabled = false;
+        }
+
+        function parseWordText(text, defaultTitle = "Word试卷") {
+          let lines = text
+            .replace(/\r\n/g, "\n")
+            .replace(/\r/g, "\n")
+            .split("\n")
+            .map((l) => l.trim())
+            .filter((l) => l.length > 0);
+          if (lines.length === 0) throw new Error("文档内容为空");
+          let title = defaultTitle;
+          let startIdx = 0;
+          if (lines.length > 0 && !/^\d+[\.、\s]/.test(lines[0])) {
+            title = lines[0];
+            startIdx = 1;
+          }
+          const questionBlocks = [];
+          let currentBlock = null;
+          for (let i = startIdx; i < lines.length; i++) {
+            const line = lines[i];
+            if (/^\d+[\.、\s]/.test(line)) {
+              if (currentBlock) questionBlocks.push(currentBlock);
+              currentBlock = [line];
+            } else if (currentBlock) {
+              currentBlock.push(line);
+            }
+          }
+          if (currentBlock) questionBlocks.push(currentBlock);
+          if (questionBlocks.length === 0)
+            throw new Error("未识别到题目，请检查题号格式（如 1. 题目）");
+
+          const questions = [];
+          for (let block of questionBlocks) {
+            const blockText = block.join("\n");
+            const withoutNum = blockText.replace(/^\d+[\.、\s]\s*/, "");
+            let answer = "";
+            let questionPart = withoutNum;
+            const answerRegex = /(?:答案|参考答案)[：:]\s*([\s\S]*)$/i;
+            const answerMatch = withoutNum.match(answerRegex);
+            if (answerMatch) {
+              answer = answerMatch[1].trim();
+              questionPart = withoutNum.replace(answerRegex, "").trim();
+            }
+            let type = "short";
+            let options = [];
+            let finalAnswer = answer;
+            if (
+              /^(对|错|正确|错误|√|×)$/i.test(answer) &&
+              !/A[\.、]/.test(questionPart)
+            ) {
+              type = "judge";
+              finalAnswer = /^(对|正确|√)$/i.test(answer) ? "对" : "错";
+            } else if (
+              /[A-D][\.、\s]/.test(questionPart) ||
+              /[A-D][\.、\s]/.test(blockText)
+            ) {
+              const optLines = blockText
+                .split("\n")
+                .filter((l) => /^[A-D][\.、\s]/.test(l.trim()));
+              if (optLines.length >= 2) {
+                type = "single";
+                options = optLines.map((l) => l.trim());
+                let stem = questionPart;
+                options.forEach((opt) => {
+                  stem = stem.replace(opt, "").trim();
+                });
+                stem = stem.replace(/\n+/g, " ").trim();
+                if (/^[A-D]$/i.test(answer.trim()))
+                  finalAnswer = answer.trim().toUpperCase();
+                questionPart = stem;
+              }
+            }
+            if (!type || type === "short") {
+              if (/(_{2,}|＿{2,})/.test(questionPart) && answer) type = "fill";
+            }
+            if (!type || type === "short") {
+              if (
+                /编程|编写|实现|函数|代码/i.test(questionPart) &&
+                (answer.includes("def ") ||
+                  answer.includes("function ") ||
+                  answer.includes("{") ||
+                  answer.includes("return"))
+              ) {
+                type = "program";
+              } else if (/简答|简述|说明|论述|比较|解释/i.test(questionPart)) {
+                type = "short";
+              } else {
+                if (/(_{2,}|＿{2,})/.test(questionPart)) type = "fill";
+                else type = "short";
+              }
+            }
+            questionPart = questionPart.replace(/\n+/g, " ").trim();
+            questions.push({
+              type,
+              question: questionPart,
+              options,
+              answer:
+                finalAnswer ||
+                (type === "short" || type === "program"
+                  ? "（无参考答案）"
+                  : ""),
+            });
+          }
+          return { title, questions };
+        }
+
+        // ========== 生成学生端HTML（内部模板已经修复 gradeAndShow） ==========
+        function generateStudentHtml(bank, defaultCounts) {
+          const safeTitle = bank.title || "离线试卷";
+          const bankData = {
+            title: safeTitle,
+            questions: bank.questions.map((q) => ({
+              type: q.type,
+              question: q.question,
+              options: q.options || [],
+              answer: q.answer || "",
+            })),
+          };
+          const defaults = {
+            single: parseInt(defaultCounts.single, 10) || 0,
+            fill: parseInt(defaultCounts.fill, 10) || 0,
+            judge: parseInt(defaultCounts.judge, 10) || 0,
+            short: parseInt(defaultCounts.short, 10) || 0,
+            program: parseInt(defaultCounts.program, 10) || 0,
+          };
+
+          const html = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${escapeHtml(safeTitle)} · 随机组卷答题</title>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f1f5f9; margin: 0; padding: 2rem 1rem; display: flex; justify-content: center; }
+        .paper-container { max-width: 1000px; width: 100%; background: white; border-radius: 28px; box-shadow: 0 20px 35px -8px rgba(0,0,0,0.15); padding: 2rem 2.5rem; }
+        h1 { font-size: 1.9rem; font-weight: 600; color: #0f172a; margin-top: 0; margin-bottom: 0.5rem; }
+        .paper-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem; }
+        .score-area { background: #f0f9ff; border-radius: 40px; padding: 0.5rem 1.5rem; font-weight: 600; color: #0369a1; }
+        .question-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 1.5rem 1.8rem; margin-bottom: 1.2rem; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .question-type { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; background: #e2e8f0; display: inline-block; padding: 0.2rem 1rem; border-radius: 40px; font-weight: 600; color: #1e293b; margin-bottom: 10px; }
+        .question-text { font-size: 1.05rem; font-weight: 500; color: #0f172a; margin-bottom: 1rem; }
+        .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+        .option-item { display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 0.6rem 1rem; border-radius: 60px; border: 1px solid #e2e8f0; transition: 0.1s; }
+        .option-item:hover { background: #f1f5f9; }
+        .option-item input[type="radio"] { width: 18px; height: 18px; accent-color: #2563eb; }
+        .fill-input, .short-input, .code-input { width: 100%; padding: 0.8rem 1rem; border-radius: 14px; border: 1px solid #cbd5e1; font-size: 0.95rem; background: #f8fafc; transition: 0.1s; }
+        .fill-input:focus, .short-input:focus, .code-input:focus { outline: 2px solid #3b82f6; border-color: transparent; background: white; }
+        .short-input { min-height: 100px; resize: vertical; }
+        .code-input { font-family: 'Courier New', monospace; min-height: 120px; resize: vertical; }
+        .judge-options { display: flex; gap: 2rem; margin: 0.5rem 0; }
+        .judge-option { display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 0.5rem 1.5rem; border-radius: 60px; border: 1px solid #e2e8f0; cursor: pointer; }
+        .judge-option input { width: 18px; height: 18px; accent-color: #2563eb; }
+        .submit-btn { background: #2563eb; border: none; color: white; font-weight: 600; padding: 1rem 2rem; border-radius: 60px; font-size: 1rem; cursor: pointer; transition: 0.15s; width: 100%; margin: 1.5rem 0 1rem; box-shadow: 0 8px 15px -5px rgba(37,99,235,0.3); }
+        .submit-btn:hover { background: #1d4ed8; }
+        .result-panel { background: #f0fdf4; border-radius: 18px; padding: 1.8rem; margin-top: 1.8rem; border: 1px solid #bbf7d0; }
+        .result-panel h2 { margin-top: 0; font-size: 1.4rem; color: #166534; }
+        .score-badge { font-size: 2rem; font-weight: 700; color: #0f172a; background: white; display: inline-block; padding: 0.3rem 1.5rem; border-radius: 60px; border: 2px solid #bbf7d0; margin: 0.5rem 0; }
+        .check-item { display: flex; gap: 12px; padding: 0.8rem 0; border-bottom: 1px solid #dcfce7; }
+        .check-item:last-child { border-bottom: none; }
+        .subjective-answer { background: #fefce8; padding: 1rem; border-radius: 12px; border-left: 4px solid #eab308; margin-top: 8px; white-space: pre-wrap; font-family: monospace; }
+        .footer { text-align: center; color: #94a3b8; font-size: 0.8rem; margin-top: 2rem; }
+        .hidden { display: none; }
+        .setup-panel { background: #f0f9ff; border-radius: 18px; padding: 1.8rem 2rem; border: 1px solid #bae6fd; margin-bottom: 2rem; }
+        .setup-panel h2 { margin: 0 0 1.2rem; font-size: 1.3rem; color: #0369a1; }
+        .setup-grid { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: flex-end; }
+        .setup-field { display: flex; flex-direction: column; gap: 6px; }
+        .setup-field label { font-size: 0.85rem; color: #475569; font-weight: 500; }
+        .setup-field input { width: 120px; padding: 0.6rem 0.8rem; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 0.95rem; background: white; }
+        .setup-field input:focus { outline: 2px solid #3b82f6; border-color: transparent; }
+        .setup-note { font-size: 0.82rem; color: #64748b; margin-top: 0.9rem; line-height: 1.6; }
+        .setup-actions { display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
+        .btn-primary-setup { background: #2563eb; border: none; color: white; font-weight: 600; padding: 0.9rem 2rem; border-radius: 60px; font-size: 1rem; cursor: pointer; transition: 0.15s; }
+        .btn-primary-setup:hover { background: #1d4ed8; }
+        .btn-secondary-setup { background: white; color: #1e293b; border: 1px solid #cbd5e1; font-weight: 500; padding: 0.9rem 2rem; border-radius: 60px; font-size: 0.95rem; cursor: pointer; transition: 0.15s; }
+        .btn-secondary-setup:hover { background: #f8fafc; border-color: #94a3b8; }
+        .pool-info { font-size: 0.85rem; color: #0f766e; background: #ecfdf5; padding: 0.4rem 1rem; border-radius: 40px; display: inline-block; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+<div class="paper-container">
+    <div class="paper-header">
+        <h1>${escapeHtml(safeTitle)}</h1>
+        <div class="score-area" id="scoreDisplay">未开始</div>
+    </div>
+
+    <div class="setup-panel" id="setupPanel">
+        <h2>🎲 随机组卷设置</h2>
+        <div class="pool-info" id="poolInfo"></div>
+        <div class="setup-grid">
+            <div class="setup-field">
+                <label>单选题数量</label>
+                <input type="number" id="countSingle" min="0" value="${defaults.single}" step="1">
+            </div>
+            <div class="setup-field">
+                <label>填空题数量</label>
+                <input type="number" id="countFill" min="0" value="${defaults.fill}" step="1">
+            </div>
+            <div class="setup-field">
+                <label>判断题数量</label>
+                <input type="number" id="countJudge" min="0" value="${defaults.judge}" step="1">
+            </div>
+            <div class="setup-field">
+                <label>简答题数量</label>
+                <input type="number" id="countShort" min="0" value="${defaults.short}" step="1">
+            </div>
+            <div class="setup-field">
+                <label>编程题数量</label>
+                <input type="number" id="countProgram" min="0" value="${defaults.program}" step="1">
+            </div>
+        </div>
+        <div class="setup-note">
+            输入各题型想要抽取的题数（可为 0）。系统会从题库中<strong>随机抽取</strong>对应数量的题目组成试卷。<br>
+            若某题型题库数量不足，将抽取该题型全部可用题目，并在试卷顶部提示。
+        </div>
+        <div class="setup-actions">
+            <button class="btn-primary-setup" id="startBtn">🚀 随机组卷并开始答题</button>
+        </div>
+    </div>
+
+    <div id="quizSection" class="hidden">
+        <div id="paperNotes" class="setup-note" style="color:#854d0e; background:#fef9c3; padding:0.8rem 1.2rem; border-radius:12px; border-left:4px solid #eab308; margin-bottom:1rem;"></div>
+        <div id="questionsContainer"></div>
+        <button class="submit-btn" id="submitBtn">✅ 提交答卷</button>
+        <div id="resultPanel" class="result-panel hidden"></div>
+        <div style="text-align:center; margin-top:1rem;">
+            <button class="btn-secondary-setup" id="backBtn">↩️ 返回重新抽题</button>
+        </div>
+    </div>
+
+    <div class="footer">在线答题系统 · 随机组卷 · 客观题自动批改</div>
+</div>
+
+<script>
+    (function() {
+        const paperData = ${JSON.stringify(bankData)};
+        const setupPanel = document.getElementById('setupPanel');
+        const quizSection = document.getElementById('quizSection');
+        const poolInfo = document.getElementById('poolInfo');
+        const paperNotes = document.getElementById('paperNotes');
+        const container = document.getElementById('questionsContainer');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultPanel = document.getElementById('resultPanel');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const backBtn = document.getElementById('backBtn');
+        const countSingle = document.getElementById('countSingle');
+        const countFill = document.getElementById('countFill');
+        const countJudge = document.getElementById('countJudge');
+        const countShort = document.getElementById('countShort');
+        const countProgram = document.getElementById('countProgram');
+
+        let currentQuestions = [];
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function groupByType(questions) {
+            const groups = { single: [], fill: [], judge: [], short: [], program: [] };
+            questions.forEach(q => {
+                const t = groups[q.type] ? q.type : 'short';
+                groups[t].push(q);
+            });
+            return groups;
+        }
+
+        function shuffle(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function initPoolInfo() {
+            const groups = groupByType(paperData.questions);
+            const names = { single: '单选', fill: '填空', judge: '判断', short: '简答', program: '编程' };
+            const parts = Object.keys(groups).map(t => names[t] + ' ' + groups[t].length + ' 题');
+            poolInfo.textContent = '📚 题库总量：' + paperData.questions.length + ' 题（' + parts.join(' / ') + '）';
+        }
+
+        function samplePaper(counts) {
+            const groups = groupByType(paperData.questions);
+            const picked = [];
+            const notes = [];
+            const names = { single: '单选题', fill: '填空题', judge: '判断题', short: '简答题', program: '编程题' };
+            Object.keys(counts).forEach(type => {
+                const want = Math.max(0, parseInt(counts[type], 10) || 0);
+                if (want === 0) return;
+                const pool = groups[type] || [];
+                if (pool.length === 0) { notes.push(names[type] + '：题库中无此类题目，已跳过'); return; }
+                const take = Math.min(want, pool.length);
+                if (want > pool.length) notes.push(names[type] + '：要求 ' + want + ' 题，题库仅 ' + pool.length + ' 题，已全部抽取');
+                shuffle(pool).slice(0, take).forEach(q => picked.push(q));
+            });
+            const order = ['single', 'fill', 'judge', 'short', 'program'];
+            picked.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
+            return { questions: picked, notes };
+        }
+
+        function getCounts() {
+            return {
+                single: parseInt(countSingle.value, 10) || 0,
+                fill: parseInt(countFill.value, 10) || 0,
+                judge: parseInt(countJudge.value, 10) || 0,
+                short: parseInt(countShort.value, 10) || 0,
+                program: parseInt(countProgram.value, 10) || 0
+            };
+        }
+
+        function renderQuiz(questions, notes) {
+            currentQuestions = questions;
+            container.innerHTML = '';
+            resultPanel.innerHTML = '';
+            resultPanel.classList.add('hidden');
+            scoreDisplay.textContent = '未提交';
+            if (notes && notes.length > 0) {
+                paperNotes.style.display = 'block';
+                paperNotes.innerHTML = '<strong>⚠️ 抽题提示：</strong><br>' + notes.map(n => '• ' + escapeHtml(n)).join('<br>');
+            } else {
+                paperNotes.style.display = 'none';
+                paperNotes.innerHTML = '';
+            }
+            const typeMap = { single: '单选题', fill: '填空题', judge: '判断题', short: '简答题', program: '编程题' };
+            questions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                const typeLabel = typeMap[q.type] || q.type;
+                let questionHtml = '<div class="question-type">' + typeLabel + '</div><div class="question-text">' + escapeHtml(q.question) + '</div>';
+                if (q.type === 'single') {
+                    questionHtml += '<div class="options">';
+                    q.options.forEach((opt, optIdx) => {
+                        const inputId = 'q_' + idx + '_opt_' + optIdx;
+                        questionHtml += '<label class="option-item" for="' + inputId + '">' +
+                            '<input type="radio" name="q_' + idx + '" id="' + inputId + '" value="' + escapeHtml(opt.charAt(0)) + '">' +
+                            '<span>' + escapeHtml(opt) + '</span></label>';
+                    });
+                    questionHtml += '</div>';
+                } else if (q.type === 'judge') {
+                    questionHtml += '<div class="judge-options">' +
+                        '<label class="judge-option"><input type="radio" name="q_' + idx + '" value="对"> 对</label>' +
+                        '<label class="judge-option"><input type="radio" name="q_' + idx + '" value="错"> 错</label>' +
+                        '</div>';
+                } else if (q.type === 'fill') {
+                    questionHtml += '<input type="text" class="fill-input" placeholder="请输入答案" data-index="' + idx + '">';
+                } else if (q.type === 'short') {
+                    questionHtml += '<textarea class="short-input" placeholder="请输入你的答案" data-index="' + idx + '"></textarea>';
+                } else if (q.type === 'program') {
+                    questionHtml += '<textarea class="code-input" placeholder="编写代码..." data-index="' + idx + '"></textarea>';
+                } else {
+                    questionHtml += '<p style="color: gray;">[未知题型]</p>';
+                }
+                card.innerHTML = questionHtml;
+                container.appendChild(card);
+            });
+        }
+
+        function collectAnswers() {
+            const answers = new Array(currentQuestions.length).fill(null);
+            currentQuestions.forEach((q, idx) => {
+                if (q.type === 'single' || q.type === 'judge') {
+                    const selected = document.querySelector('input[name="q_' + idx + '"]:checked');
+                    answers[idx] = selected ? selected.value : null;
+                } else if (q.type === 'fill' || q.type === 'short' || q.type === 'program') {
+                    const el = document.querySelector('.fill-input[data-index="' + idx + '"], .short-input[data-index="' + idx + '"], .code-input[data-index="' + idx + '"]');
+                    answers[idx] = el ? el.value.trim() : '';
+                }
+            });
+            return answers;
+        }
+
+        // ============已修复gradeAndShow，支持单选展示完整选项文本============
+        function gradeAndShow() {
+            const answers = collectAnswers();
+            let objectiveScore = 0, objectiveTotal = 0;
+            const detailList = [];
+            currentQuestions.forEach((q, idx) => {
+                const userAns = answers[idx];
+                const isObjective = (q.type === 'single' || q.type === 'fill' || q.type === 'judge');
+                if (isObjective) {
+                    objectiveTotal++;
+                    let correct = false;
+                    const correctAns = q.answer || '';
+                    if (q.type === 'single' || q.type === 'judge') correct = (userAns === correctAns);
+                    else if (q.type === 'fill') correct = (userAns || '').trim().toLowerCase() === correctAns.trim().toLowerCase();
+                    if (correct) objectiveScore++;
+                    detailList.push({ index: idx, type: q.type, question: q.question, userAnswer: userAns, correctAnswer: correctAns, options: q.options || [], isCorrect: correct, objective: true });
+                } else {
+                    detailList.push({ index: idx, type: q.type, question: q.question, userAnswer: userAns, correctAnswer: q.answer || '', isCorrect: null, objective: false });
+                }
+            });
+            scoreDisplay.textContent = '客观题得分: ' + objectiveScore + ' / ' + objectiveTotal;
+            let resultHtml = '<h2>📊 答题结果</h2><div class="score-badge">' + objectiveScore + ' / ' + objectiveTotal + '</div><p style="color:#475569;">仅客观题（单选、填空、判断）自动批改，主观题请对照参考答案。</p>';
+
+            function getOptionText(options, letter) {
+                if(!letter) return "未作答";
+                const found = options.find(opt=> opt.startsWith(letter));
+                return found ? found : letter;
+            }
+
+            detailList.forEach(item => {
+                let statusIcon = item.objective ? (item.isCorrect ? '✅' : '❌') : '📝';
+                let answerDisplay = '';
+                if (item.objective) {
+                    if(item.type === "single"){
+                        const userText = getOptionText(item.options, item.userAnswer);
+                        const rightText = getOptionText(item.options, item.correctAnswer);
+                        answerDisplay = '<div style="margin-top:6px; font-size:0.9rem;">'
+                            +'你的答案: <strong>'+escapeHtml(userText)+'</strong>';
+                        if (!item.isCorrect) {
+                            answerDisplay += ' | 正确答案: <strong style="color:#0f766e;">'+escapeHtml(rightText)+'</strong>';
+                        }
+                        answerDisplay += '</div>';
+                    }else{
+                        answerDisplay = '<div style="margin-top:6px; font-size:0.9rem;">你的答案: <strong>' + escapeHtml(item.userAnswer || '未作答') + '</strong>';
+                        if (!item.isCorrect) answerDisplay += ' | 正确答案: <strong style="color:#0f766e;">' + escapeHtml(item.correctAnswer) + '</strong>';
+                        answerDisplay += '</div>';
+                    }
+                } else {
+                    answerDisplay = '<div style="margin-top:8px;"><div style="font-size:0.85rem; color:#475569;">参考答案：</div><div class="subjective-answer">' + escapeHtml(item.correctAnswer || '无') + '</div></div>';
+                }
+                resultHtml += '<div class="check-item"><div style="min-width:28px; font-size:1.1rem;">' + statusIcon + '</div><div style="flex:1;"><div style="font-weight:500;">' + escapeHtml(item.question) + '</div>'  + answerDisplay + '</div></div>';
+            });
+            resultPanel.innerHTML = resultHtml;
+            resultPanel.classList.remove('hidden');
+            resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function startQuiz() {
+            const counts = getCounts();
+            const total = counts.single + counts.fill + counts.judge + counts.short + counts.program;
+            if (total === 0) { alert('请至少设置一种题型的抽题数量（大于 0）'); return; }
+            const { questions, notes } = samplePaper(counts);
+            if (questions.length === 0) { alert('抽题结果为空，请检查题型数量设置'); return; }
+            setupPanel.classList.add('hidden');
+            quizSection.classList.remove('hidden');
+            renderQuiz(questions, notes);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToSetup() {
+            quizSection.classList.add('hidden');
+            setupPanel.classList.remove('hidden');
+            scoreDisplay.textContent = '未开始';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        startBtn.addEventListener('click', startQuiz);
+        backBtn.addEventListener('click', backToSetup);
+        submitBtn.addEventListener('click', gradeAndShow);
+
+        initPoolInfo();
+    })();
+<\/script>
+</body>
+</html>`;
+          return new Blob([html], { type: "text/html" });
+        }
+
+        // ========== 教师端抽题预览 ==========
+        function getCounts() {
+          return {
+            single: parseInt(countSingle.value, 10) || 0,
+            fill: parseInt(countFill.value, 10) || 0,
+            judge: parseInt(countJudge.value, 10) || 0,
+            short: parseInt(countShort.value, 10) || 0,
+            program: parseInt(countProgram.value, 10) || 0,
+          };
+        }
+
+        function resample() {
+          if (!bankPaper) return;
+          const counts = getCounts();
+          const totalWanted =
+            counts.single +
+            counts.fill +
+            counts.judge +
+            counts.short +
+            counts.program;
+          if (totalWanted === 0) {
+            alert("请至少设置一种题型的抽题数量（大于 0）");
+            return;
+          }
+          const paper = samplePaperFromBank(bankPaper, counts);
+          if (paper.questions.length === 0) {
+            alert("抽题结果为空，请检查题型数量设置");
+            return;
+          }
+          currentPaper = paper;
+          renderPreview(paper);
+          generatedLinkContainer.style.display = "none";
+          if (generatedBlob) {
+            URL.revokeObjectURL(downloadHtmlLink.href);
+            generatedBlob = null;
+          }
+        }
+
+        // ========== 事件绑定 ==========
+        wordInput.addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          if (!file.name.toLowerCase().endsWith(".docx")) {
+            alert("请上传 .docx 格式的Word文件（不支持 .doc）");
+            wordInput.value = "";
+            return;
+          }
+          previewArea.innerHTML =
+            '<div class="loading">⏳ 正在解压解析Word文档...</div>';
+          try {
+            const arrayBuffer = await file.arrayBuffer();
+            const text = await docxToText(arrayBuffer);
+            if (!text || text.trim().length === 0)
+              throw new Error("文档内容为空或未提取到文字");
+            bankPaper = parseWordText(text, file.name.replace(/\.docx$/i, ""));
+            resampleBtn.disabled = false;
+            updatePoolSummary();
+            resample();
+          } catch (err) {
+            previewArea.innerHTML = `<div class="empty-preview">解析失败：${escapeHtml(err.message)}</div>`;
+            alert("解析Word失败：" + err.message);
+          }
+          wordInput.value = "";
+        });
+
+        loadSampleBtn.addEventListener("click", () => {
+          bankPaper = JSON.parse(JSON.stringify(samplePaper));
+          resampleBtn.disabled = false;
+          updatePoolSummary();
+          resample();
+        });
+
+        resampleBtn.addEventListener("click", resample);
+
+        let resampleTimer = null;
+        function onCountChange() {
+          if (!bankPaper) return;
+          clearTimeout(resampleTimer);
+          resampleTimer = setTimeout(resample, 300);
+        }
+        [countSingle, countFill, countJudge, countShort, countProgram].forEach(
+          (el) => el.addEventListener("input", onCountChange),
+        );
+
+        generateBtn.addEventListener("click", () => {
+          if (!bankPaper) {
+            alert("请先加载题库");
+            return;
+          }
+          try {
+            const blob = generateStudentHtml(bankPaper, getCounts());
+            if (!blob) throw new Error("生成失败");
+            if (generatedBlob) URL.revokeObjectURL(downloadHtmlLink.href);
+            generatedBlob = blob;
+            const url = URL.createObjectURL(blob);
+            downloadHtmlLink.href = url;
+            const title = bankPaper.title || "离线试卷";
+            downloadHtmlLink.download =
+              title.replace(/[\\/:*?"<>|]/g, "_") + "_随机组卷答题.html";
+            generatedLinkContainer.style.display = "flex";
+          } catch (err) {
+            alert("生成HTML失败：" + err.message);
+          }
+        });
+
+        window.addEventListener("beforeunload", () => {
+          if (generatedBlob) URL.revokeObjectURL(downloadHtmlLink.href);
+        });
+
+        renderPreview(null);
+
+        if (!supportsDecompression) {
+          const hint = document.createElement("div");
+          hint.className = "parse-hint";
+          hint.style.background = "#fee2e2";
+          hint.style.borderLeftColor = "#ef4444";
+          hint.innerHTML =
+            "⚠️ 当前浏览器不支持 DecompressionStream，无法离线解压 docx 文件。请使用较新版本的 Chrome / Edge / Firefox / Safari。您仍然可以点击“加载示例题库”体验完整流程。";
+          document.querySelector(".upload-section").appendChild(hint);
+        }
+      })();
+    </script>
+  </body>
+</html>
