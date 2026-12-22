@@ -1,316 +1,2070 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>《Linux操作系统》试题库 · 随机组卷答题</title>
     <style>
-        * { box-sizing: border-box; font-family: system-ui, 'Segoe UI', Roboto, sans-serif; }
-        body { background: #f1f5f9; margin: 0; padding: 2rem 1rem; display: flex; justify-content: center; }
-        .paper-container { max-width: 1000px; width: 100%; background: white; border-radius: 28px; box-shadow: 0 20px 35px -8px rgba(0,0,0,0.15); padding: 2rem 2.5rem; }
-        h1 { font-size: 1.9rem; font-weight: 600; color: #0f172a; margin-top: 0; margin-bottom: 0.5rem; }
-        .paper-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem; }
-        .score-area { background: #f0f9ff; border-radius: 40px; padding: 0.5rem 1.5rem; font-weight: 600; color: #0369a1; }
-        .question-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 1.5rem 1.8rem; margin-bottom: 1.2rem; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
-        .question-type { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; background: #e2e8f0; display: inline-block; padding: 0.2rem 1rem; border-radius: 40px; font-weight: 600; color: #1e293b; margin-bottom: 10px; }
-        .question-text { font-size: 1.05rem; font-weight: 500; color: #0f172a; margin-bottom: 1rem; }
-        .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
-        .option-item { display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 0.6rem 1rem; border-radius: 60px; border: 1px solid #e2e8f0; transition: 0.1s; }
-        .option-item:hover { background: #f1f5f9; }
-        .option-item input[type="radio"] { width: 18px; height: 18px; accent-color: #2563eb; }
-        .fill-input, .short-input, .code-input { width: 100%; padding: 0.8rem 1rem; border-radius: 14px; border: 1px solid #cbd5e1; font-size: 0.95rem; background: #f8fafc; transition: 0.1s; }
-        .fill-input:focus, .short-input:focus, .code-input:focus { outline: 2px solid #3b82f6; border-color: transparent; background: white; }
-        .short-input { min-height: 100px; resize: vertical; }
-        .code-input { font-family: 'Courier New', monospace; min-height: 120px; resize: vertical; }
-        .judge-options { display: flex; gap: 2rem; margin: 0.5rem 0; }
-        .judge-option { display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 0.5rem 1.5rem; border-radius: 60px; border: 1px solid #e2e8f0; cursor: pointer; }
-        .judge-option input { width: 18px; height: 18px; accent-color: #2563eb; }
-        .submit-btn { background: #2563eb; border: none; color: white; font-weight: 600; padding: 1rem 2rem; border-radius: 60px; font-size: 1rem; cursor: pointer; transition: 0.15s; width: 100%; margin: 1.5rem 0 1rem; box-shadow: 0 8px 15px -5px rgba(37,99,235,0.3); }
-        .submit-btn:hover { background: #1d4ed8; }
-        .result-panel { background: #f0fdf4; border-radius: 18px; padding: 1.8rem; margin-top: 1.8rem; border: 1px solid #bbf7d0; }
-        .result-panel h2 { margin-top: 0; font-size: 1.4rem; color: #166534; }
-        .score-badge { font-size: 2rem; font-weight: 700; color: #0f172a; background: white; display: inline-block; padding: 0.3rem 1.5rem; border-radius: 60px; border: 2px solid #bbf7d0; margin: 0.5rem 0; }
-        .check-item { display: flex; gap: 12px; padding: 0.8rem 0; border-bottom: 1px solid #dcfce7; }
-        .check-item:last-child { border-bottom: none; }
-        .subjective-answer { background: #fefce8; padding: 1rem; border-radius: 12px; border-left: 4px solid #eab308; margin-top: 8px; white-space: pre-wrap; font-family: monospace; }
-        .footer { text-align: center; color: #94a3b8; font-size: 0.8rem; margin-top: 2rem; }
-        .hidden { display: none; }
-        .setup-panel { background: #f0f9ff; border-radius: 18px; padding: 1.8rem 2rem; border: 1px solid #bae6fd; margin-bottom: 2rem; }
-        .setup-panel h2 { margin: 0 0 1.2rem; font-size: 1.3rem; color: #0369a1; }
-        .setup-grid { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: flex-end; }
-        .setup-field { display: flex; flex-direction: column; gap: 6px; }
-        .setup-field label { font-size: 0.85rem; color: #475569; font-weight: 500; }
-        .setup-field input { width: 120px; padding: 0.6rem 0.8rem; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 0.95rem; background: white; }
-        .setup-field input:focus { outline: 2px solid #3b82f6; border-color: transparent; }
-        .setup-note { font-size: 0.82rem; color: #64748b; margin-top: 0.9rem; line-height: 1.6; }
-        .setup-actions { display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
-        .btn-primary-setup { background: #2563eb; border: none; color: white; font-weight: 600; padding: 0.9rem 2rem; border-radius: 60px; font-size: 1rem; cursor: pointer; transition: 0.15s; }
-        .btn-primary-setup:hover { background: #1d4ed8; }
-        .btn-secondary-setup { background: white; color: #1e293b; border: 1px solid #cbd5e1; font-weight: 500; padding: 0.9rem 2rem; border-radius: 60px; font-size: 0.95rem; cursor: pointer; transition: 0.15s; }
-        .btn-secondary-setup:hover { background: #f8fafc; border-color: #94a3b8; }
-        .pool-info { font-size: 0.85rem; color: #0f766e; background: #ecfdf5; padding: 0.4rem 1rem; border-radius: 40px; display: inline-block; margin-bottom: 1rem; }
+      * {
+        box-sizing: border-box;
+        font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+      }
+      body {
+        background: #f1f5f9;
+        margin: 0;
+        padding: 2rem 1rem;
+        display: flex;
+        justify-content: center;
+      }
+      .paper-container {
+        max-width: 1000px;
+        width: 100%;
+        background: white;
+        border-radius: 28px;
+        box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.15);
+        padding: 2rem 2.5rem;
+      }
+      h1 {
+        font-size: 1.9rem;
+        font-weight: 600;
+        color: #0f172a;
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+      }
+      .paper-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 1rem;
+      }
+      .score-area {
+        background: #f0f9ff;
+        border-radius: 40px;
+        padding: 0.5rem 1.5rem;
+        font-weight: 600;
+        color: #0369a1;
+      }
+      .question-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 1.5rem 1.8rem;
+        margin-bottom: 1.2rem;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+      }
+      .question-type {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: #e2e8f0;
+        display: inline-block;
+        padding: 0.2rem 1rem;
+        border-radius: 40px;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 10px;
+      }
+      .question-text {
+        font-size: 1.05rem;
+        font-weight: 500;
+        color: #0f172a;
+        margin-bottom: 1rem;
+      }
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 1rem;
+      }
+      .option-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f8fafc;
+        padding: 0.6rem 1rem;
+        border-radius: 60px;
+        border: 1px solid #e2e8f0;
+        transition: 0.1s;
+      }
+      .option-item:hover {
+        background: #f1f5f9;
+      }
+      .option-item input[type="radio"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #2563eb;
+      }
+      .fill-input,
+      .short-input,
+      .code-input {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border-radius: 14px;
+        border: 1px solid #cbd5e1;
+        font-size: 0.95rem;
+        background: #f8fafc;
+        transition: 0.1s;
+      }
+      .fill-input:focus,
+      .short-input:focus,
+      .code-input:focus {
+        outline: 2px solid #3b82f6;
+        border-color: transparent;
+        background: white;
+      }
+      .short-input {
+        min-height: 100px;
+        resize: vertical;
+      }
+      .code-input {
+        font-family: "Courier New", monospace;
+        min-height: 120px;
+        resize: vertical;
+      }
+      .judge-options {
+        display: flex;
+        gap: 2rem;
+        margin: 0.5rem 0;
+      }
+      .judge-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #f8fafc;
+        padding: 0.5rem 1.5rem;
+        border-radius: 60px;
+        border: 1px solid #e2e8f0;
+        cursor: pointer;
+      }
+      .judge-option input {
+        width: 18px;
+        height: 18px;
+        accent-color: #2563eb;
+      }
+      .submit-btn {
+        background: #2563eb;
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 1rem 2rem;
+        border-radius: 60px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: 0.15s;
+        width: 100%;
+        margin: 1.5rem 0 1rem;
+        box-shadow: 0 8px 15px -5px rgba(37, 99, 235, 0.3);
+      }
+      .submit-btn:hover {
+        background: #1d4ed8;
+      }
+      .result-panel {
+        background: #f0fdf4;
+        border-radius: 18px;
+        padding: 1.8rem;
+        margin-top: 1.8rem;
+        border: 1px solid #bbf7d0;
+      }
+      .result-panel h2 {
+        margin-top: 0;
+        font-size: 1.4rem;
+        color: #166534;
+      }
+      .score-badge {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #0f172a;
+        background: white;
+        display: inline-block;
+        padding: 0.3rem 1.5rem;
+        border-radius: 60px;
+        border: 2px solid #bbf7d0;
+        margin: 0.5rem 0;
+      }
+      .check-item {
+        display: flex;
+        gap: 12px;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid #dcfce7;
+      }
+      .check-item:last-child {
+        border-bottom: none;
+      }
+      .subjective-answer {
+        background: #fefce8;
+        padding: 1rem;
+        border-radius: 12px;
+        border-left: 4px solid #eab308;
+        margin-top: 8px;
+        white-space: pre-wrap;
+        font-family: monospace;
+      }
+      .footer {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 0.8rem;
+        margin-top: 2rem;
+      }
+      .hidden {
+        display: none;
+      }
+      .setup-panel {
+        background: #f0f9ff;
+        border-radius: 18px;
+        padding: 1.8rem 2rem;
+        border: 1px solid #bae6fd;
+        margin-bottom: 2rem;
+      }
+      .setup-panel h2 {
+        margin: 0 0 1.2rem;
+        font-size: 1.3rem;
+        color: #0369a1;
+      }
+      .setup-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        align-items: flex-end;
+      }
+      .setup-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .setup-field label {
+        font-size: 0.85rem;
+        color: #475569;
+        font-weight: 500;
+      }
+      .setup-field input {
+        width: 120px;
+        padding: 0.6rem 0.8rem;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
+        font-size: 0.95rem;
+        background: white;
+      }
+      .setup-field input:focus {
+        outline: 2px solid #3b82f6;
+        border-color: transparent;
+      }
+      .setup-note {
+        font-size: 0.82rem;
+        color: #64748b;
+        margin-top: 0.9rem;
+        line-height: 1.6;
+      }
+      .setup-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+      }
+      .btn-primary-setup {
+        background: #2563eb;
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 0.9rem 2rem;
+        border-radius: 60px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      .btn-primary-setup:hover {
+        background: #1d4ed8;
+      }
+      .btn-secondary-setup {
+        background: white;
+        color: #1e293b;
+        border: 1px solid #cbd5e1;
+        font-weight: 500;
+        padding: 0.9rem 2rem;
+        border-radius: 60px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      .btn-secondary-setup:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+      }
+      .pool-info {
+        font-size: 0.85rem;
+        color: #0f766e;
+        background: #ecfdf5;
+        padding: 0.4rem 1rem;
+        border-radius: 40px;
+        display: inline-block;
+        margin-bottom: 1rem;
+      }
     </style>
-</head>
-<body>
-<div class="paper-container">
-    <div class="paper-header">
+  </head>
+  <body>
+    <div class="paper-container">
+      <div class="paper-header">
         <h1>《Linux操作系统》试题库</h1>
         <div class="score-area" id="scoreDisplay">未开始</div>
-    </div>
+      </div>
 
-    <div class="setup-panel" id="setupPanel">
+      <div class="setup-panel" id="setupPanel">
         <h2>🎲 随机组卷设置</h2>
         <div class="pool-info" id="poolInfo"></div>
         <div class="setup-grid">
-            <div class="setup-field">
-                <label>单选题数量</label>
-                <input type="number" id="countSingle" min="0" value="20" step="1">
-            </div>
-            <div class="setup-field">
-                <label>填空题数量</label>
-                <input type="number" id="countFill" min="0" value="10" step="1">
-            </div>
-            <div class="setup-field">
-                <label>判断题数量</label>
-                <input type="number" id="countJudge" min="0" value="10" step="1">
-            </div>
-            <div class="setup-field">
-                <label>简答题数量</label>
-                <input type="number" id="countShort" min="0" value="3" step="1">
-            </div>
-            <div class="setup-field">
-                <label>编程题数量</label>
-                <input type="number" id="countProgram" min="0" value="3" step="1">
-            </div>
+          <div class="setup-field">
+            <label>单选题数量</label>
+            <input type="number" id="countSingle" min="0" value="20" step="1" />
+          </div>
+          <div class="setup-field">
+            <label>填空题数量</label>
+            <input type="number" id="countFill" min="0" value="10" step="1" />
+          </div>
+          <div class="setup-field">
+            <label>判断题数量</label>
+            <input type="number" id="countJudge" min="0" value="10" step="1" />
+          </div>
+          <div class="setup-field">
+            <label>简答题数量</label>
+            <input type="number" id="countShort" min="0" value="3" step="1" />
+          </div>
+          <div class="setup-field">
+            <label>编程题数量</label>
+            <input type="number" id="countProgram" min="0" value="3" step="1" />
+          </div>
         </div>
         <div class="setup-note">
-            输入各题型想要抽取的题数（可为 0）。系统会从题库中<strong>随机抽取</strong>对应数量的题目组成试卷。<br>
-            若某题型题库数量不足，将抽取该题型全部可用题目，并在试卷顶部提示。
+          输入各题型想要抽取的题数（可为
+          0）。系统会从题库中<strong>随机抽取</strong>对应数量的题目组成试卷。<br />
+          若某题型题库数量不足，将抽取该题型全部可用题目，并在试卷顶部提示。
         </div>
         <div class="setup-actions">
-            <button class="btn-primary-setup" id="startBtn">🚀 随机组卷并开始答题</button>
+          <button class="btn-primary-setup" id="startBtn">
+            🚀 随机组卷并开始答题
+          </button>
         </div>
-    </div>
+      </div>
 
-    <div id="quizSection" class="hidden">
-        <div id="paperNotes" class="setup-note" style="color:#854d0e; background:#fef9c3; padding:0.8rem 1.2rem; border-radius:12px; border-left:4px solid #eab308; margin-bottom:1rem;"></div>
+      <div id="quizSection" class="hidden">
+        <div
+          id="paperNotes"
+          class="setup-note"
+          style="
+            color: #854d0e;
+            background: #fef9c3;
+            padding: 0.8rem 1.2rem;
+            border-radius: 12px;
+            border-left: 4px solid #eab308;
+            margin-bottom: 1rem;
+          "
+        ></div>
         <div id="questionsContainer"></div>
         <button class="submit-btn" id="submitBtn">✅ 提交答卷</button>
         <div id="resultPanel" class="result-panel hidden"></div>
-        <div style="text-align:center; margin-top:1rem;">
-            <button class="btn-secondary-setup" id="backBtn">↩️ 返回重新抽题</button>
+        <div style="text-align: center; margin-top: 1rem">
+          <button class="btn-secondary-setup" id="backBtn">
+            ↩️ 返回重新抽题
+          </button>
         </div>
+      </div>
+
+      <div class="footer">在线答题系统 · 随机组卷 · 客观题自动批改</div>
     </div>
 
-    <div class="footer">在线答题系统 · 随机组卷 · 客观题自动批改</div>
-</div>
-
-<script>
-    (function() {
-        const paperData = {"title":"《Linux操作系统》试题库","questions":[{"type":"single","question":"Linux 是一款（　　）操作系统","options":["A. 单用户单任务","B. 单用户多任务","C. 多用户多任务","D. 多用户单任务"],"answer":"C"},{"type":"single","question":"Linux 操作系统的内核最初是由（　　）编写的","options":["A. 比尔·盖茨","B. 林纳斯·托瓦兹","C. 理查德·斯托曼","D. 肯·汤普逊"],"answer":"B"},{"type":"single","question":"CentOS 属于哪一类 Linux 发行版（　　）","options":["A. 商业付费版","B. 社区免费版","C. 嵌入式专用版","D. 手机专用版"],"answer":"B"},{"type":"single","question":"下列属于 Debian 系的 Linux 发行版是（　　）","options":["A. CentOS","B. Ubuntu","C. openSUSE","D. Fedora"],"answer":"B"},{"type":"single","question":"Linux 内核版本号为 2.6.22，其中次版本号是偶数，代表该内核是（　　）","options":["A. 稳定版","B. 测试版","C. 开发版","D. 废弃版本"],"answer":"A"},{"type":"single","question":"Linux 内核版本号为 3.11.5，其中次版本号是奇数，说明该内核是（　　）","options":["A. 稳定版本","B. 开发测试版本","C. 长期支持版本","D. 最终发行版本"],"answer":"B"},{"type":"single","question":"超级用户 root 的 UID 是（　　）","options":["A. 1000","B. 0","C. 1","D. 999"],"answer":"B"},{"type":"single","question":"Linux 系统中，普通用户的 UID（普通用户组的 GID）一般从（　　）开始编号","options":["A. 0","B. 1","C. 500","D. 1000"],"answer":"D"},{"type":"single","question":"Linux 系统中，文件系统的根目录是（　　）","options":["A. /home","B. /root","C. /","D. /etc"],"answer":"C"},{"type":"single","question":"普通用户的家目录默认位于（　　）","options":["A. /root","B. /home","C. /tmp","D. /opt"],"answer":"B"},{"type":"single","question":"以下哪个是 Linux 中的设备文件目录（　　）","options":["A. /dev","B. /lib","C. /media","D. /mnt"],"answer":"A"},{"type":"single","question":"目录 /var 主要用于存放（　　）","options":["A. 临时文件","B. 日志和缓存文件","C. 应用程序","D. 系统配置文件"],"answer":"B"},{"type":"single","question":"以下哪个目录用于存放第三方应用程序（　　）","options":["A. /opt","B. /usr","C. /bin","D. /var"],"answer":"A"},{"type":"single","question":"目录 /media 的主要用途是（　　）","options":["A. 存放临时文件","B. 挂载可移动设备（如 U 盘）","C. 存放系统日志","D. 存放用户家目录"],"answer":"B"},{"type":"single","question":"用于查看当前工作目录的命令是（　　）","options":["A. ls","B. cd","C. pwd","D. mkdir"],"answer":"C"},{"type":"single","question":"以下哪个命令用于创建目录（　　）","options":["A. touch","B. mkdir","C. rmdir","D. cp"],"answer":"B"},{"type":"single","question":"要强制删除一个非空目录，应使用（　　）","options":["A. rm -f","B. rm -r","C. rm -rf","D. rmdir -p"],"answer":"C"},{"type":"single","question":"以下哪个命令可用于递归删除目录及其内容（　　）","options":["A. rm -f","B. rm -r","C. rmdir -r","D. rm -d"],"answer":"B"},{"type":"single","question":"用于复制文件或目录的命令是（　　）","options":["A. mv","B. cp","C. rm","D. cat"],"answer":"B"},{"type":"single","question":"切换到上一级目录的命令是（　　）","options":["A. cd ..","B. cd .","C. cd ~","D. cd /"],"answer":"A"},{"type":"single","question":"命令 cd ~（或直接执行 cd 后回车）进入的是（　　）","options":["A. 根目录 /","B. 当前用户家目录","C. 上级目录","D. 当前目录"],"answer":"B"},{"type":"single","question":"命令 cd /home/user/docs 采用的是（　　）","options":["A. 绝对路径","B. 相对路径","C. 家目录路径","D. 父目录路径"],"answer":"A"},{"type":"single","question":"命令 ls -F 的功能是（　　）","options":["A. 显示隐藏文件","B. 在文件名后添加类型标识（如 / 表示目录）","C. 显示文件详细信息","D. 递归显示目录内容"],"answer":"B"},{"type":"single","question":"用于查看文件前 5 行内容的命令是（　　）","options":["A. tail -5","B. head -5","C. cat -5","D. more -5"],"answer":"B"},{"type":"single","question":"用于查看文件 inode 号的命令是（　　）","options":["A. ls -i","B. ls -l","C. stat","D. inode"],"answer":"C"},{"type":"single","question":"用户账号的基本信息保存在哪个文件（　　）","options":["A. /etc/shadow","B. /etc/gshadow","C. /etc/group","D. /etc/passwd"],"answer":"D"},{"type":"single","question":"加密后的用户密码保存在（　　）","options":["A. /etc/shadow","B. /etc/passwd","C. /etc/group","D. /etc/fstab"],"answer":"A"},{"type":"single","question":"/etc/shadow 文件中，用户密码字段以“!”开头表示该用户（　　）","options":["A. 密码已过期","B. 账号已被锁定","C. 密码为空","D. 账号已删除"],"answer":"B"},{"type":"single","question":"保存用户组基本信息（组名、GID、组成员）的文件是（　　）","options":["A. /etc/passwd","B. /etc/shadow","C. /etc/group","D. /etc/fstab"],"answer":"C"},{"type":"single","question":"新建用户 user01，默认会自动创建同名主组，该组是用户的（　　）","options":["A. 附属组","B. 管理员组","C. 临时组","D. 主组"],"answer":"D"},{"type":"single","question":"命令 userdel -r user01 中，参数 -r 的作用是（　　）","options":["A. 锁定用户","B. 修改用户密码","C. 删除用户同时删除主目录","D. 解锁用户"],"answer":"C"},{"type":"single","question":"用于修改用户登录 Shell 的命令是（　　）","options":["A. usermod -s","B. usermod -l","C. usermod -d","D. usermod -g"],"answer":"A"},{"type":"single","question":"用于锁定用户账号的命令是（　　）","options":["A. passwd -l","B. passwd -u","C. usermod -L","D. usermod -U"],"answer":"C"},{"type":"single","question":"普通用户切换到超级用户的命令是（　　）","options":["A. su","B. su -","C. sudo","D. switchuser"],"answer":"A"},{"type":"single","question":"用于修改文件权限的命令是（　　）","options":["A. chown","B. chmod","C. chgrp","D. umask"],"answer":"B"},{"type":"single","question":"命令 chmod u+x file.txt 的作用是（　　）","options":["A. 给所有者添加执行权限","B. 给同组用户添加执行权限","C. 给其他用户添加执行权限","D. 给所有用户添加执行权限"],"answer":"A"},{"type":"single","question":"文件权限 rwxr--r--，属主权限是（　　）","options":["A. 读、写、执行","B. 只读","C. 只写","D. 读 + 写"],"answer":"A"},{"type":"single","question":"命令 chmod 644 file.txt 中，“6”表示（　　）","options":["A. 所有者有读、写权限","B. 同组用户有读、写权限","C. 所有者有读、执行权限","D. 其他用户有读权限"],"answer":"A"},{"type":"single","question":"文件权限 rw-r-x--x 对应的数字表示是（　　）","options":["A. 651","B. 655","C. 751","D. 654"],"answer":"A"},{"type":"single","question":"磁盘分区中，逻辑分区的编号从（　　）开始","options":["A. 1","B. 4","C. 5","D. 10"],"answer":"C"},{"type":"single","question":"MBR 分区方案最多支持几个主分区（　　）","options":["A. 2","B. 128","C. 8","D. 4"],"answer":"D"},{"type":"single","question":"磁盘分区表类型中，支持超过 2TB 磁盘的是（　　）","options":["A. MBR","B. GPT","C. DOS","D. BIOS"],"answer":"B"},{"type":"single","question":"磁盘分区 /dev/sdb5 表示（　　）","options":["A. 第二块 SCSI 磁盘的第一个主分区","B. 第二块 SCSI 磁盘的第一个逻辑分区","C. 第一块 SCSI 磁盘的第五个分区","D. 第二块 SATA 磁盘的第五个分区"],"answer":"B"},{"type":"single","question":"设备文件 /dev/sdb1 表示（　　）","options":["A. 第一块硬盘的第 1 个分区","B. 第二块硬盘的第 1 个分区","C. 第一块硬盘的第 2 个分区","D. 第二块硬盘的第 2 个分区"],"answer":"B"},{"type":"single","question":"LVM 中，最底层的是（　　）","options":["A. PV 物理卷","B. VG 卷组","C. LV 逻辑卷","D. PE"],"answer":"A"},{"type":"single","question":"RAID1 又叫做（　　）","options":["A. 条带化","B. 镜像存储","C. 校验阵列","D. 混合阵列"],"answer":"B"},{"type":"single","question":"组建 RAID5 阵列最少需要的硬盘数量是（　　）","options":["A. 2","B. 3","C. 4","D. 5"],"answer":"B"},{"type":"single","question":"用于查看逻辑卷信息的命令是（　　）","options":["A. lvdisplay","B. vgdisplay","C. pvdisplay","D. lvs"],"answer":"A"},{"type":"single","question":"以下哪个命令用于检查文件系统完整性（　　）","options":["A. fsck","B. mkfs","C. mount","D. umount"],"answer":"A"},{"type":"single","question":"手动挂载分区的命令是（　　）","options":["A. mount","B. umount","C. fdisk","D. mkfs"],"answer":"A"},{"type":"single","question":"关闭防火墙服务的命令是（　　）","options":["A. systemctl start firewalld","B. systemctl stop firewalld","C. systemctl enable firewalld","D. systemctl disable firewalld"],"answer":"B"},{"type":"single","question":"查看系统中已安装的所有 RPM 软件包的命令是（　　）","options":["A. rpm -qa","B. rpm -q","C. yum list","D. yum repolist"],"answer":"A"},{"type":"single","question":"RPM 包管理工具是由哪家公司最早开发（　　）","options":["A. Ubuntu","B. Debian","C. RedHat","D. VMware"],"answer":"C"},{"type":"single","question":"RPM 包管理中，安装软件包的命令是（　　）","options":["A. rpm -ivh","B. rpm -e","C. rpm -q","D. rpm -Uvh"],"answer":"A"},{"type":"single","question":"命令 rpm -ivh 中，选项 -h 的作用是（　　）","options":["A. 显示软件包详细信息","B. 以 # 号显示安装进度","C. 忽略依赖关系","D. 强制安装"],"answer":"B"},{"type":"single","question":"命令 rpm -e 的作用是（　　）","options":["A. 安装软件包","B. 升级软件包","C. 卸载软件包","D. 查询软件包"],"answer":"C"},{"type":"single","question":"yum 相比 rpm 的最大优势是（　　）","options":["A. 不需要联网","B. 自动解决软件依赖关系","C. 只能本地安装","D. 不支持卸载软件"],"answer":"B"},{"type":"single","question":"yum 源配置文件存放的目录是（　　）","options":["A. /etc/yum.repos.d","B. /etc/passwd","C. /etc/fstab","D. /var/log"],"answer":"A"},{"type":"single","question":"YUM 命令中，安装软件的命令是（　　）","options":["A. yum remove","B. yum install","C. yum update","D. yum search"],"answer":"B"},{"type":"single","question":"YUM 命令中，查看可用软件包列表的命令是（　　）","options":["A. yum repolist","B. yum list","C. yum check-update","D. yum info"],"answer":"A"},{"type":"single","question":"yum install -y 中的选项 -y 的作用是（　　）","options":["A. 显示安装进度","B. 仅下载不安装","C. 自动确认无需交互","D. 清理缓存"],"answer":"C"},{"type":"single","question":"Shell 脚本第一行 #!/bin/bash 的作用是（　　）","options":["A. 注释","B. 循环语句","C. 输出文字","D. 指定脚本使用的解释器"],"answer":"D"},{"type":"single","question":"Shell 的 for 循环结束关键字是（　　）","options":["A. fi","B. done","C. esac","D. exit"],"answer":"B"},{"type":"single","question":"Shell 的 if 分支语句，结束的关键字是（　　）","options":["A. done","B. esac","C. fi","D. end"],"answer":"C"},{"type":"single","question":"Shell 脚本中，用于读取用户输入的命令是（　　）","options":["A. read","B. input","C. get","D. scan"],"answer":"A"},{"type":"single","question":"下列选项中，不能执行 Shell 脚本的是（　　）","options":["A. bash 脚本名","B. ./脚本名","C. source 脚本名","D. cat 脚本名"],"answer":"D"},{"type":"single","question":"Vim 编辑器中，删除当前行的命令是（　　）","options":["A. dd","B. x","C. dw","D. d$"],"answer":"A"},{"type":"single","question":"用于远程登录 Linux 系统的协议是（　　）","options":["A. Telnet","B. SSH","C. FTP","D. HTTP"],"answer":"B"},{"type":"single","question":"OpenSSH 的主要作用是（　　）","options":["A. 远程加密登录","B. 磁盘分区","C. 创建用户","D. 软件安装"],"answer":"A"},{"type":"single","question":"用于远程登录并执行单条命令的是（　　）","options":["A. scp 用户名@主机:文件 本地路径","B. ssh 用户名@主机 命令","C. telnet 用户名@主机 命令","D. rsync 用户名@主机:文件 本地路径"],"answer":"B"},{"type":"single","question":"SSH 服务默认使用的端口号是（　　）","options":["A. 21","B. 22","C. 23","D. 80"],"answer":"B"},{"type":"single","question":"scp 命令的主要功能是（　　）","options":["A. 远程加密登录","B. 远程复制文件或目录","C. 远程挂载磁盘","D. 远程打包压缩"],"answer":"B"},{"type":"single","question":"查看系统路由表的命令是（　　）","options":["A. route -n","B. ifconfig","C. netstat -r","D. ip route"],"answer":"A"},{"type":"fill","question":"Linux 系统的核心思想是“________”，说明了把一切资源都视为文件。","options":[],"answer":"一切皆文件"},{"type":"fill","question":"Linux 系统中默认的超级用户名是 ________。","options":[],"answer":"root"},{"type":"fill","question":"Linux 用户分为超级用户和 ________。","options":[],"answer":"普通用户"},{"type":"fill","question":"/etc 目录主要放置的是 ________ 文件。","options":[],"answer":"配置"},{"type":"fill","question":"查看当前所在工作目录（绝对路径）的命令是 ________。","options":[],"answer":"pwd"},{"type":"fill","question":"切换用户身份的命令是 ________。","options":[],"answer":"su"},{"type":"fill","question":"远程复制文件的命令是 ________。","options":[],"answer":"scp"},{"type":"fill","question":"移动目录 dir1 到 /home 目录的命令是 mv dir1 ________。","options":[],"answer":"/home"},{"type":"fill","question":"Linux 系统中，链接文件分为 ________ 和软链接两种。","options":[],"answer":"硬链接"},{"type":"fill","question":"命令 stat file.txt 可查看文件的 ________、大小、修改时间等元数据。","options":[],"answer":"inode 号（索引节点号）"},{"type":"fill","question":"用户组的管理员信息存储在 /etc/________ 文件中。","options":[],"answer":"gshadow"},{"type":"fill","question":"逻辑卷管理中，卷组的缩写是 ________。","options":[],"answer":"VG"},{"type":"fill","question":"文件权限的数字法中，读权限用数字 ________ 表示。","options":[],"answer":"4"},{"type":"fill","question":"文件权限的“x”权限对目录而言，表示 ________ 权限。","options":[],"answer":"执行（进入、切换，即 cd）"},{"type":"fill","question":"root 用户的权限掩码 umask 为 022，新创建文件的默认权限是 ________。","options":[],"answer":"644（rw-r--r--）"},{"type":"fill","question":"root 用户的权限掩码 umask 为 022，新创建目录的默认权限是 ________。","options":[],"answer":"755（rwxr-xr-x）"},{"type":"fill","question":"磁盘分区表主要有 MBR 和 ________ 两种格式。","options":[],"answer":"GPT"},{"type":"fill","question":"自动挂载分区的配置文件是 /etc/________。","options":[],"answer":"fstab"},{"type":"fill","question":"磁盘分区后，需要使用 ________ 命令进行格式化，才能创建文件系统。","options":[],"answer":"mkfs（如 mkfs.ext4、mkfs.xfs）"},{"type":"fill","question":"格式化逻辑卷 /dev/vg01/lv01 为 XFS 格式的命令是 mkfs.________ /dev/vg01/lv01。","options":[],"answer":"xfs"},{"type":"fill","question":"卸载已挂载分区的命令是 ________。","options":[],"answer":"umount"},{"type":"fill","question":"查看磁盘各分区的空间占用情况的常用命令是 ________。","options":[],"answer":"df -h"},{"type":"fill","question":"查看当前系统运行级别（CentOS 7 及以上）的命令是 systemctl get-________。","options":[],"answer":"default"},{"type":"fill","question":"RPM 查询已安装的所有软件使用 ________ 命令。","options":[],"answer":"rpm -qa"},{"type":"fill","question":"rpm 安装软件包常用的命令是 rpm ________ 软件包名。","options":[],"answer":"-ivh（或 -i）"},{"type":"fill","question":"YUM 命令中，生成缓存的命令是 yum ________。","options":[],"answer":"makecache"},{"type":"fill","question":"yum 卸载软件包的命令是 yum ________ 软件包名。","options":[],"answer":"remove"},{"type":"fill","question":"Vim 编辑器的三种模式分别是命令模式、插入模式和 ________。","options":[],"answer":"末行（底行）模式"},{"type":"fill","question":"Vim 底行模式保存并退出的命令是 ________。","options":[],"answer":":wq"},{"type":"fill","question":"Vim 编辑器中，替换当前行第一个“old”为“new”的命令是 s/old/new，替换全文中所有“old”为“new”应使用 s/old/new________。","options":[],"answer":"g"},{"type":"fill","question":"Shell 脚本中，引用变量的格式是 $________ 或 ${变量名}。","options":[],"answer":"变量名"},{"type":"fill","question":"Shell 中 read 命令的作用是 ________。","options":[],"answer":"从标准输入（键盘）读取用户输入，并赋值给变量"},{"type":"fill","question":"Shell 脚本中，向屏幕输出一行文字的常用命令是 ________。","options":[],"answer":"echo"},{"type":"fill","question":"SSH 协议的中文全称是 ________。","options":[],"answer":"安全外壳协议（Secure Shell）"},{"type":"fill","question":"SSH 服务端的主配置文件是 ________。","options":[],"answer":"/etc/ssh/sshd_config"},{"type":"judge","question":"普通用户可以修改自己的密码，也可以修改其他用户的密码。","options":[],"answer":"错"},{"type":"judge","question":"文件权限 rwxr--r-- 对应的数字权限是 744。","options":[],"answer":"对"},{"type":"judge","question":"YUM 是基于 RPM 的软件包管理工具。","options":[],"answer":"对"},{"type":"judge","question":"RAID0 具有数据冗余功能。","options":[],"answer":"错"},{"type":"judge","question":"命令 ifconfig 可以查看网卡信息。","options":[],"answer":"对"},{"type":"judge","question":"/etc/hosts 文件用于存储 IP 地址和主机名的映射关系。","options":[],"answer":"对"},{"type":"judge","question":"创建用户的时候默认不会创建同名用户组。","options":[],"answer":"错"},{"type":"judge","question":"硬链接可以跨文件系统创建。","options":[],"answer":"错"},{"type":"judge","question":"Shell 脚本中，变量赋值时等号两边不能有空格。","options":[],"answer":"对"},{"type":"judge","question":"Shell 脚本必须赋予执行权限才能运行。","options":[],"answer":"错"},{"type":"judge","question":"Linux 内核本身就是完整的操作系统。","options":[],"answer":"错"},{"type":"judge","question":"CentOS 是 RHEL 的社区克隆版本，免费开源。","options":[],"answer":"对"},{"type":"judge","question":"root 用户可以操作系统中所有文件，拥有最高权限。","options":[],"answer":"对"},{"type":"judge","question":"/etc/passwd 文件普通用户不可以读取。","options":[],"answer":"错"},{"type":"judge","question":"chown 命令可以修改文件所属用户和组。","options":[],"answer":"对"},{"type":"judge","question":"删除文件，只需要看文件本身的写权限，和上级目录权限无关。","options":[],"answer":"错"},{"type":"judge","question":"mount 命令用来挂载分区，umount 用来卸载分区。","options":[],"answer":"对"},{"type":"judge","question":"yum clean all 的作用是清除 yum 缓存。","options":[],"answer":"对"},{"type":"judge","question":"Vim 插入模式和底行模式可以直接互相切换。","options":[],"answer":"错"},{"type":"judge","question":"case 语句是 Shell 多分支选择语句。","options":[],"answer":"对"},{"type":"judge","question":"硬链接和源文件共享同一个 inode，修改其中一个，另一个也会同步变化。","options":[],"answer":"对"},{"type":"judge","question":"命令 mkdir -m 755 dir 可创建权限为 755 的目录。","options":[],"answer":"对"},{"type":"judge","question":"普通用户可以使用 sudo 命令执行超级用户权限的操作（需配置 sudoers）。","options":[],"answer":"对"},{"type":"judge","question":"文件权限 rw-r--r-- 中，同组用户和其他用户都只有读权限，无执行权限。","options":[],"answer":"对"},{"type":"judge","question":"目录 /usr/local 主要用于存放系统自带的应用程序。","options":[],"answer":"错"},{"type":"judge","question":"RPM 命令 rpm -qf /bin/ls 可查询 /bin/ls 文件所属的 RPM 包。","options":[],"answer":"对"},{"type":"judge","question":"YUM 的缓存目录是 /var/cache/yum，清除缓存后需重新生成才能使用。","options":[],"answer":"对"},{"type":"judge","question":"Vim 编辑器中，:%s/old/new/g 表示替换文件中所有“old”为“new”。","options":[],"answer":"对"},{"type":"judge","question":"软链接的大小等于源文件路径的长度，与源文件内容无关。","options":[],"answer":"对"},{"type":"judge","question":"使用 su - 切换用户时，会同时加载目标用户的环境变量（如 PATH）。","options":[],"answer":"对"},{"type":"judge","question":"Linux 系统中命令和文件名严格区分大小写。","options":[],"answer":"对"},{"type":"judge","question":"Ubuntu 是 RedHat 公司推出的商业付费发行版。","options":[],"answer":"错"},{"type":"judge","question":"普通用户可以直接读取并修改 /etc/shadow 文件。","options":[],"answer":"错"},{"type":"judge","question":"umask 值越大，新创建文件的默认权限就越大。","options":[],"answer":"错"},{"type":"judge","question":"chmod a+x file 可以为文件的所有用户都添加执行权限。","options":[],"answer":"对"},{"type":"judge","question":"swap 交换分区的作用是为系统提供虚拟内存。","options":[],"answer":"对"},{"type":"judge","question":"使用 rpm 安装软件时会自动解决依赖关系。","options":[],"answer":"错"},{"type":"judge","question":"Vim 命令模式下按字母 i 即可进入插入模式。","options":[],"answer":"对"},{"type":"judge","question":"while 是 Shell 支持的循环语句之一。","options":[],"answer":"对"},{"type":"short","question":"简述 Linux 操作系统的主要特点，并说明其开源性带来的优势。","options":[],"answer":"主要特点：①开源免费、源码可获取；②多用户、多任务；③稳定性好、安全性高；④可移植性强，支持多种硬件平台；⑤模块化内核，可按需加载；⑥网络功能完善，支持 TCP/IP；⑦提供功能强大的 Shell，命令与脚本结合；⑧文件系统结构清晰，权限机制完善。\n开源性带来的优势：可自由查看和修改源码，便于定制与二次开发；社区力量推动版本快速迭代与缺陷修复；无需支付授权费用，降低使用与部署成本；生态开放，兼容大量自由软件与工具。"},{"type":"short","question":"简述 Linux 系统的基本组成。","options":[],"answer":"Linux 系统由四部分组成：①内核（Kernel），负责进程管理、内存管理、设备驱动和文件系统等核心功能；②Shell，命令解释器，负责接收用户命令并交由内核执行，常见有 bash、sh、zsh；③文件系统，以“一切皆文件”的思想组织数据，采用树形目录结构；④应用程序，即运行在系统上的各类软件（编辑器、浏览器、开发工具等）。此外还有系统库（glibc）和图形界面（X Window）等支撑部分。"},{"type":"short","question":"列举至少 5 个常用的目录操作命令及其功能。","options":[],"answer":"①ls：列出目录内容（-l 详细信息、-a 含隐藏文件）；②cd：切换当前目录（cd .. 上级、cd ~ 家目录）；③pwd：显示当前工作目录的绝对路径；④mkdir：创建目录（-p 递归创建）；⑤rmdir：删除空目录；⑥cp：复制文件或目录（-r 递归）；⑦mv：移动或重命名；⑧rm：删除文件或目录（-r 递归、-f 强制）；⑨tree：以树状结构显示目录。"},{"type":"short","question":"简述 Linux 系统中绝对路径和相对路径的区别。","options":[],"answer":"绝对路径从根目录“/”开始书写，如 /etc/passwd，与当前所在位置无关，路径完整唯一，适合脚本和配置文件中使用。相对路径以当前工作目录为参照，不以“/”开头，用“.”表示当前目录、“..”表示上级目录，如 ../docs/file，书写简短，但会随当前位置变化而变化。"},{"type":"short","question":"分别说明 find 和 grep 命令可以做什么事情。","options":[],"answer":"find 用于在目录树中按文件的属性查找文件，可按名称（-name）、类型（-type）、大小（-size）、修改时间（-mtime）、权限（-perm）、属主（-user）等条件检索，并可用 -exec 对结果直接处理，如 find /home -name \"*.log\" -mtime -7。\ngrep 用于在文件内容中按字符串或正则表达式查找匹配行，常配合管道过滤输出，如 ps -ef | grep sshd、grep -v \"^#\" /etc/fstab。前者找“文件”，后者找“文件里的内容”。"},{"type":"short","question":"简述 useradd、userdel、usermod 三个命令的功能。","options":[],"answer":"useradd：创建新用户，在 /etc/passwd、/etc/shadow、/etc/group 中写入记录，可指定 UID（-u）、家目录（-d）、登录 Shell（-s）、主组（-g）、附属组（-G）等，默认创建同名主组和家目录。\nuserdel：删除用户，加 -r 可同时删除其家目录和邮件文件。\nusermod：修改已存在用户的属性，如 -l 改用户名、-d 改家目录、-s 改 Shell、-g 改主组、-G 改附属组、-L 锁定、-U 解锁。"},{"type":"short","question":"简述 chmod 文字法和数字法两种修改权限的用法。","options":[],"answer":"文字法：格式为 chmod [对象][操作][权限] 文件，对象 u（属主）、g（属组）、o（其他）、a（全部），操作 +（增加）、-（删除）、=（设定），权限 r/w/x，如 chmod u+x file、chmod go-w file、chmod a=rw file。\n数字法：用 4、2、1 分别表示读、写、执行，三位数字依次对应属主、属组、其他用户的权限之和，如 chmod 755 file 表示 rwxr-xr-x，chmod 644 file 表示 rw-r--r--。"},{"type":"short","question":"简述 Shell 脚本的四种执行方式。","options":[],"answer":"①bash（或 sh）脚本名：调用解释器执行，脚本可无执行权限；②chmod +x 脚本名后使用 ./脚本名 执行，需有执行权限且脚本首行声明解释器；③source 脚本名（或 . 脚本名）：在当前 Shell 环境中执行，脚本中的变量和函数会保留在当前 Shell；④重定向方式 sh < 脚本名（或 bash 脚本名 < 脚本名）：把脚本内容作为标准输入交给解释器执行。"},{"type":"short","question":"简述硬链接和软链接的区别（从 inode、跨文件系统、源文件删除影响等方面说明）。","options":[],"answer":"①inode：硬链接与源文件共用一个 inode，只是多了一个目录项；软链接是独立文件，有自己的 inode，内容为源文件路径。\n②跨文件系统：硬链接不能跨文件系统、不能链接目录；软链接可以跨文件系统，也可链接目录。\n③源文件删除：删除源文件后，硬链接仍可正常访问数据（链接数为 0 时才真正释放）；软链接失效，成为“断链”。\n④大小：硬链接大小与源文件相同；软链接大小为所指路径字符串的长度。"},{"type":"short","question":"什么是 sudo 命令？简述其优势及配置普通用户使用 sudo 的基本步骤。","options":[],"answer":"sudo 允许普通用户以其他用户（默认为 root）的身份执行被授权的命令，执行时需输入用户自己的密码。\n优势：无需告知用户 root 密码；可按命令、按用户精细授权；操作记录在日志中便于审计；减少长期使用 root 带来的误操作和安全风险。\n配置步骤：①以 root 执行 visudo 编辑 /etc/sudoers（自动检查语法）；②添加一行“用户名 ALL=(ALL) ALL”，或写成“%组名 ALL=(ALL) ALL”对整组授权；③CentOS 中也可直接把用户加入 wheel 组（usermod -aG wheel 用户名），该组默认已被授权；④保存后用 sudo 命令验证。"},{"type":"short","question":"简述 Linux 文件系统中 inode 的作用，以及 inode 包含的主要信息。","options":[],"answer":"inode（索引节点）是文件系统中用于描述一个文件的数据结构，每个文件对应唯一一个 inode，系统通过 inode 号定位文件的元数据和数据块。\ninode 主要包含：文件类型与权限、属主与属组、文件大小、链接数、三个时间戳（atime 访问时间、mtime 修改时间、ctime 状态改变时间）、指向数据块的指针，以及设备号等。inode 中不保存文件名，文件名保存在目录项中并与 inode 号对应，这也是硬链接可以多个文件名共用一个 inode 的原因。"},{"type":"short","question":"如何查看 Linux 系统中某个文件所属的用户、用户组及权限？若需修改该文件的所属组，应使用什么命令？","options":[],"answer":"查看：使用 ls -l 文件名（或 stat 文件名），输出中第 1 列为权限，第 3 列为所属用户，第 4 列为所属组。\n修改所属组：chgrp 组名 文件名，或 chown :组名 文件名，也可用 chown 用户:组名 文件名 同时修改属主和属组（加 -R 递归处理目录）。"},{"type":"short","question":"简述 /etc/passwd 文件中每个用户记录的七个字段分别表示什么。","options":[],"answer":"格式为“用户名:密码占位符:UID:GID:注释:家目录:登录 Shell”。①用户名；②密码占位符，通常为 x，真实密码存放在 /etc/shadow；③UID 用户 ID；④GID 主组 ID；⑤注释信息（GECOS，如姓名、电话）；⑥家目录路径；⑦登录 Shell，如 /bin/bash，为 /sbin/nologin 时表示不允许登录。"},{"type":"short","question":"简述 umask 与文件、目录默认权限之间的关系。","options":[],"answer":"umask 是权限掩码，系统在创建文件或目录时用它“屏蔽”掉相应权限位。新建普通文件的默认权限 = 666 - umask，新建目录的默认权限 = 777 - umask。例如 umask 为 022 时，新文件权限为 644（rw-r--r--），新目录权限为 755（rwxr-xr-x）。umask 值越大，被屏蔽的权限越多，新建对象的默认权限越小。可用 umask 查看当前值，用 umask 027 等命令临时修改，写入 /etc/profile 或 ~/.bashrc 可永久生效。"},{"type":"short","question":"简述 Vim 三种工作模式的作用及相互切换的方法。","options":[],"answer":"①命令模式：打开文件后的默认模式，用于移动光标、删除、复制、粘贴、撤销等操作；②插入模式：用于输入和编辑文本，在命令模式下按 i（光标前插入）、a（光标后插入）、o（下一行插入）进入，按 Esc 返回命令模式；③末行模式：用于保存、退出、替换、查找、设置等，在命令模式下输入 : 进入，执行完一条命令后自动回到命令模式。注意插入模式与末行模式之间不能直接切换，必须先按 Esc 回到命令模式。"},{"type":"short","question":"简述 SSH 与 telnet 远程登录的主要区别。","options":[],"answer":"①安全性：SSH 对传输数据（含用户名、密码）全程加密，可防窃听和篡改；telnet 明文传输，密码易被嗅探。②端口：SSH 默认 22，telnet 默认 23。③认证方式：SSH 支持密码认证和公钥认证，telnet 仅支持密码。④功能：SSH 还支持端口转发、X11 转发，并可借助 scp、sftp 传输文件；telnet 功能单一。因此实际运维中应使用 SSH 替代 telnet。"},{"type":"short","question":"tar 任务练习 (1) 在 / 目录下创建 myfile 目录，并在 myfile 目录中创建 file1、file2、file3。 (2) 使用 tar 命令将 myfile 目录打包成 myfile.tar。 (3) 显示 myfile.tar 中的文件。 (4) 在 / 根目录下创建 file4，向 myfile.tar 中追加 file4。 (5) 再次显示 myfile.tar 中的文件。 (6) 将 myfile.tar 解包至 /tmp 中，并查看 /tmp。 (7) 将 /myfile 打包并压缩成文件 myfile.tar.gz。 (8) 删除 myfile 目录，将 myfile.tar.gz 解压并拆包至 / 目录中，并再次查看其中的文件。","options":[],"answer":"(1) mkdir /myfile\ncd /myfile\ntouch file1 file2 file3\n(2) cd /\ntar -cvf myfile.tar myfile\n(3) tar -tvf myfile.tar\n(4) touch /file4\ntar -rvf myfile.tar file4\n(5) tar -tvf myfile.tar\n(6) tar -xvf myfile.tar -C /tmp\nls /tmp\n(7) tar -czvf myfile.tar.gz /myfile\n(8) rm -rf /myfile\ntar -xzvf myfile.tar.gz -C /\nls /"},{"type":"short","question":"权限练习。在对文件和目录的日常管理中，经常需要对文件和目录设置相关的权限，使得满足一些用户及群组的访问权限需求。 (1) 切换到 /tmp 目录下，在该目录下创建一个空文件 file1。 (2) 查看文件 file1 的权限。 (3) 在 /tmp 目录下创建一个目录 test。 (4) 查看目录 test 的权限。 (5) 创建两个用户 student 和 teacher。 (6) 修改文件 file1 的权限为 764。 (7) 将 file1 文件的所有者改成 teacher，将所属群组改成 teacher 组。 (8) 修改目录 test 的权限为 744。 (9) 将 test 目录的所有者改成 teacher，将所属群组改成 student 组。","options":[],"answer":"(1) cd /tmp\ntouch file1\n(2) ls -l file1\n(3) mkdir /tmp/test\n(4) ls -ld /tmp/test\n(5) useradd student\nuseradd teacher\npasswd student\npasswd teacher\n(6) chmod 764 file1\n(7) chown teacher:teacher file1   # 或 chown teacher file1 后再 chgrp teacher file1\n(8) chmod 744 test\n(9) chown teacher:student test    # 或 chown teacher test 后再 chgrp student test"},{"type":"short","question":"定时备份文件 在 /root/code 目录下存放了编程文件代码，在 /root/mysh 目录下存放了 Shell 脚本。现需要在 mysh 目录下创建脚本文件 code_backup.sh，实现备份 code 目录下所有 Java 源代码的功能，并将脚本文件设置为定时运行，要求脚本的执行周期为 2 分钟。","options":[],"answer":"# 1. 编写脚本\nvim /root/mysh/code_backup.sh\n#!/bin/bash\ncp -r /root/code/*.java /root/codebak/    # 需先 mkdir -p /root/codebak\n# 2. 赋予执行权限\nchmod +x /root/mysh/code_backup.sh\n# 3. 写入 crontab，每 2 分钟执行一次\ncrontab -e\n*/2 * * * * /root/mysh/code_backup.sh"},{"type":"short","question":"【用户与权限】需求：创建用户 student 并设置密码；创建组 class，将 student 加入 class 附属组；创建文件 test.txt，设置权限 755，属主 student，属组 class。写出对应的命令。","options":[],"answer":"groupadd class\nuseradd student\npasswd student\nusermod -aG class student\ntouch test.txt\nchmod 755 test.txt\nchown student:class test.txt"},{"type":"short","question":"【yum 软件管理】需求：默认已搭建好 yum 环境，检查 gcc 是否已经安装，然后使用 yum 卸载 gcc，再安装。写出相关命令。","options":[],"answer":"rpm -q gcc          # 或 yum list installed | grep gcc，有输出说明已安装\nyum remove -y gcc\nyum install -y gcc"},{"type":"short","question":"【Shell 脚本】需求：编写 Shell 脚本，输入两个数字 a 和 b，使用 if 判断，输出 a 和 b 谁更大，脚本第一行声明 bash 解释器。写出完整脚本代码。","options":[],"answer":"#!/bin/bash\nread -p \"请输入数字 a：\" a\nread -p \"请输入数字 b：\" b\nif [ $a -gt $b ]; then\necho \"$a 大于 $b\"\nelif [ $a -lt $b ]; then\necho \"$a 小于 $b\"\nelse\necho \"$a 等于 $b\"\nfi"},{"type":"short","question":"【用户管理】编写命令，创建用户 admin，设置其主目录为 /opt/admin，登录 Shell 为 /bin/bash，并将其添加到 wheel 组（用于 sudo 权限），最后设置密码为 Admin@123。","options":[],"answer":"useradd -d /opt/admin -s /bin/bash -G wheel admin\necho \"Admin@123\" | passwd --stdin admin\n# 若不允许使用 --stdin，可执行 passwd admin 后交互输入密码"},{"type":"program","question":"【文件查找】编写命令，查找 /home 目录下所有后缀为 .log、且修改时间在 7 天以内的文件，将这些文件复制到 /tmp/recent_logs 目录（需先创建该目录）。","options":[],"answer":"mkdir -p /tmp/recent_logs\nfind /home -type f -name \"*.log\" -mtime -7 -exec cp {} /tmp/recent_logs/ \\;\n# 也可使用：find /home -type f -name \"*.log\" -mtime -7 | xargs -i cp {} /tmp/recent_logs/"},{"type":"short","question":"【用户与组管理】需求：创建组 develop；创建用户 tom 并指定其主组为 develop；为 tom 设置密码；锁定 tom 账号；给 tom 添加备注信息“运维工程师”。写出对应的命令。","options":[],"answer":"groupadd develop\nuseradd -g develop tom\npasswd tom\nusermod -L tom          # 锁定账号\nusermod -c \"运维工程师\" tom"},{"type":"short","question":"【rpm 与 yum 软件管理】需求：查询软件 vsftpd 是否已安装；查看已安装的 vsftpd 的详细信息；使用 rpm 卸载 vsftpd；最后使用 yum 重新安装 vsftpd。写出相关命令。","options":[],"answer":"rpm -q vsftpd\nrpm -qi vsftpd\nrpm -e vsftpd\nyum install -y vsftpd"},{"type":"short","question":"【Shell 脚本】需求：编写 Shell 脚本，使用 for 循环计算 1 到 100 的累加和并输出结果，脚本第一行声明 bash 解释器。写出完整脚本代码。","options":[],"answer":"#!/bin/bash\nsum=0\nfor ((i=1;i<=100;i++))\ndo\nsum=$((sum+i))\ndone\necho \"1 到 100 的累加和为：$sum\""}]};
-        const setupPanel = document.getElementById('setupPanel');
-        const quizSection = document.getElementById('quizSection');
-        const poolInfo = document.getElementById('poolInfo');
-        const paperNotes = document.getElementById('paperNotes');
-        const container = document.getElementById('questionsContainer');
-        const submitBtn = document.getElementById('submitBtn');
-        const resultPanel = document.getElementById('resultPanel');
-        const scoreDisplay = document.getElementById('scoreDisplay');
-        const startBtn = document.getElementById('startBtn');
-        const backBtn = document.getElementById('backBtn');
-        const countSingle = document.getElementById('countSingle');
-        const countFill = document.getElementById('countFill');
-        const countJudge = document.getElementById('countJudge');
-        const countShort = document.getElementById('countShort');
-        const countProgram = document.getElementById('countProgram');
+    <script>
+      (function () {
+        const paperData = {
+          title: "《Linux操作系统》试题库",
+          questions: [
+            {
+              type: "single",
+              question: "Linux 是一款（　　）操作系统",
+              options: [
+                "A. 单用户单任务",
+                "B. 单用户多任务",
+                "C. 多用户多任务",
+                "D. 多用户单任务",
+              ],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question: "Linux 操作系统的内核最初是由（　　）编写的",
+              options: [
+                "A. 比尔·盖茨",
+                "B. 林纳斯·托瓦兹",
+                "C. 理查德·斯托曼",
+                "D. 肯·汤普逊",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "CentOS 属于哪一类 Linux 发行版（　　）",
+              options: [
+                "A. 商业付费版",
+                "B. 社区免费版",
+                "C. 嵌入式专用版",
+                "D. 手机专用版",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "下列属于 Debian 系的 Linux 发行版是（　　）",
+              options: ["A. CentOS", "B. Ubuntu", "C. openSUSE", "D. Fedora"],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question:
+                "Linux 内核版本号为 2.6.22，其中次版本号是偶数，代表该内核是（　　）",
+              options: ["A. 稳定版", "B. 测试版", "C. 开发版", "D. 废弃版本"],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question:
+                "Linux 内核版本号为 3.11.5，其中次版本号是奇数，说明该内核是（　　）",
+              options: [
+                "A. 稳定版本",
+                "B. 开发测试版本",
+                "C. 长期支持版本",
+                "D. 最终发行版本",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "超级用户 root 的 UID 是（　　）",
+              options: ["A. 1000", "B. 0", "C. 1", "D. 999"],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question:
+                "Linux 系统中，普通用户的 UID（普通用户组的 GID）一般从（　　）开始编号",
+              options: ["A. 0", "B. 1", "C. 500", "D. 1000"],
+              answer: "D",
+            },
+            {
+              type: "single",
+              question: "Linux 系统中，文件系统的根目录是（　　）",
+              options: ["A. /home", "B. /root", "C. /", "D. /etc"],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question: "普通用户的家目录默认位于（　　）",
+              options: ["A. /root", "B. /home", "C. /tmp", "D. /opt"],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "以下哪个是 Linux 中的设备文件目录（　　）",
+              options: ["A. /dev", "B. /lib", "C. /media", "D. /mnt"],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "目录 /var 主要用于存放（　　）",
+              options: [
+                "A. 临时文件",
+                "B. 日志和缓存文件",
+                "C. 应用程序",
+                "D. 系统配置文件",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "以下哪个目录用于存放第三方应用程序（　　）",
+              options: ["A. /opt", "B. /usr", "C. /bin", "D. /var"],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "目录 /media 的主要用途是（　　）",
+              options: [
+                "A. 存放临时文件",
+                "B. 挂载可移动设备（如 U 盘）",
+                "C. 存放系统日志",
+                "D. 存放用户家目录",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "用于查看当前工作目录的命令是（　　）",
+              options: ["A. ls", "B. cd", "C. pwd", "D. mkdir"],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question: "以下哪个命令用于创建目录（　　）",
+              options: ["A. touch", "B. mkdir", "C. rmdir", "D. cp"],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "要强制删除一个非空目录，应使用（　　）",
+              options: ["A. rm -f", "B. rm -r", "C. rm -rf", "D. rmdir -p"],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question: "以下哪个命令可用于递归删除目录及其内容（　　）",
+              options: ["A. rm -f", "B. rm -r", "C. rmdir -r", "D. rm -d"],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "用于复制文件或目录的命令是（　　）",
+              options: ["A. mv", "B. cp", "C. rm", "D. cat"],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "切换到上一级目录的命令是（　　）",
+              options: ["A. cd ..", "B. cd .", "C. cd ~", "D. cd /"],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "命令 cd ~（或直接执行 cd 后回车）进入的是（　　）",
+              options: [
+                "A. 根目录 /",
+                "B. 当前用户家目录",
+                "C. 上级目录",
+                "D. 当前目录",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "命令 cd /home/user/docs 采用的是（　　）",
+              options: [
+                "A. 绝对路径",
+                "B. 相对路径",
+                "C. 家目录路径",
+                "D. 父目录路径",
+              ],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "命令 ls -F 的功能是（　　）",
+              options: [
+                "A. 显示隐藏文件",
+                "B. 在文件名后添加类型标识（如 / 表示目录）",
+                "C. 显示文件详细信息",
+                "D. 递归显示目录内容",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "用于查看文件前 5 行内容的命令是（　　）",
+              options: ["A. tail -5", "B. head -5", "C. cat -5", "D. more -5"],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "用于查看文件 inode 号的命令是（　　）",
+              options: ["A. ls -i", "B. ls -l", "C. stat", "D. inode"],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question: "用户账号的基本信息保存在哪个文件（　　）",
+              options: [
+                "A. /etc/shadow",
+                "B. /etc/gshadow",
+                "C. /etc/group",
+                "D. /etc/passwd",
+              ],
+              answer: "D",
+            },
+            {
+              type: "single",
+              question: "加密后的用户密码保存在（　　）",
+              options: [
+                "A. /etc/shadow",
+                "B. /etc/passwd",
+                "C. /etc/group",
+                "D. /etc/fstab",
+              ],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question:
+                "/etc/shadow 文件中，用户密码字段以“!”开头表示该用户（　　）",
+              options: [
+                "A. 密码已过期",
+                "B. 账号已被锁定",
+                "C. 密码为空",
+                "D. 账号已删除",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question:
+                "保存用户组基本信息（组名、GID、组成员）的文件是（　　）",
+              options: [
+                "A. /etc/passwd",
+                "B. /etc/shadow",
+                "C. /etc/group",
+                "D. /etc/fstab",
+              ],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question:
+                "新建用户 user01，默认会自动创建同名主组，该组是用户的（　　）",
+              options: ["A. 附属组", "B. 管理员组", "C. 临时组", "D. 主组"],
+              answer: "D",
+            },
+            {
+              type: "single",
+              question: "命令 userdel -r user01 中，参数 -r 的作用是（　　）",
+              options: [
+                "A. 锁定用户",
+                "B. 修改用户密码",
+                "C. 删除用户同时删除主目录",
+                "D. 解锁用户",
+              ],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question: "用于修改用户登录 Shell 的命令是（　　）",
+              options: [
+                "A. usermod -s",
+                "B. usermod -l",
+                "C. usermod -d",
+                "D. usermod -g",
+              ],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "用于锁定用户账号的命令是（　　）",
+              options: [
+                "A. passwd -l",
+                "B. passwd -u",
+                "C. usermod -L",
+                "D. usermod -U",
+              ],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question: "普通用户切换到超级用户的命令是（　　）",
+              options: ["A. su", "B. su -", "C. sudo", "D. switchuser"],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "用于修改文件权限的命令是（　　）",
+              options: ["A. chown", "B. chmod", "C. chgrp", "D. umask"],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "命令 chmod u+x file.txt 的作用是（　　）",
+              options: [
+                "A. 给所有者添加执行权限",
+                "B. 给同组用户添加执行权限",
+                "C. 给其他用户添加执行权限",
+                "D. 给所有用户添加执行权限",
+              ],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "文件权限 rwxr--r--，属主权限是（　　）",
+              options: ["A. 读、写、执行", "B. 只读", "C. 只写", "D. 读 + 写"],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "命令 chmod 644 file.txt 中，“6”表示（　　）",
+              options: [
+                "A. 所有者有读、写权限",
+                "B. 同组用户有读、写权限",
+                "C. 所有者有读、执行权限",
+                "D. 其他用户有读权限",
+              ],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "文件权限 rw-r-x--x 对应的数字表示是（　　）",
+              options: ["A. 651", "B. 655", "C. 751", "D. 654"],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "磁盘分区中，逻辑分区的编号从（　　）开始",
+              options: ["A. 1", "B. 4", "C. 5", "D. 10"],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question: "MBR 分区方案最多支持几个主分区（　　）",
+              options: ["A. 2", "B. 128", "C. 8", "D. 4"],
+              answer: "D",
+            },
+            {
+              type: "single",
+              question: "磁盘分区表类型中，支持超过 2TB 磁盘的是（　　）",
+              options: ["A. MBR", "B. GPT", "C. DOS", "D. BIOS"],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "磁盘分区 /dev/sdb5 表示（　　）",
+              options: [
+                "A. 第二块 SCSI 磁盘的第一个主分区",
+                "B. 第二块 SCSI 磁盘的第一个逻辑分区",
+                "C. 第一块 SCSI 磁盘的第五个分区",
+                "D. 第二块 SATA 磁盘的第五个分区",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "设备文件 /dev/sdb1 表示（　　）",
+              options: [
+                "A. 第一块硬盘的第 1 个分区",
+                "B. 第二块硬盘的第 1 个分区",
+                "C. 第一块硬盘的第 2 个分区",
+                "D. 第二块硬盘的第 2 个分区",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "LVM 中，最底层的是（　　）",
+              options: ["A. PV 物理卷", "B. VG 卷组", "C. LV 逻辑卷", "D. PE"],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "RAID1 又叫做（　　）",
+              options: [
+                "A. 条带化",
+                "B. 镜像存储",
+                "C. 校验阵列",
+                "D. 混合阵列",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "组建 RAID5 阵列最少需要的硬盘数量是（　　）",
+              options: ["A. 2", "B. 3", "C. 4", "D. 5"],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "用于查看逻辑卷信息的命令是（　　）",
+              options: [
+                "A. lvdisplay",
+                "B. vgdisplay",
+                "C. pvdisplay",
+                "D. lvs",
+              ],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "以下哪个命令用于检查文件系统完整性（　　）",
+              options: ["A. fsck", "B. mkfs", "C. mount", "D. umount"],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "手动挂载分区的命令是（　　）",
+              options: ["A. mount", "B. umount", "C. fdisk", "D. mkfs"],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "关闭防火墙服务的命令是（　　）",
+              options: [
+                "A. systemctl start firewalld",
+                "B. systemctl stop firewalld",
+                "C. systemctl enable firewalld",
+                "D. systemctl disable firewalld",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "查看系统中已安装的所有 RPM 软件包的命令是（　　）",
+              options: [
+                "A. rpm -qa",
+                "B. rpm -q",
+                "C. yum list",
+                "D. yum repolist",
+              ],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "RPM 包管理工具是由哪家公司最早开发（　　）",
+              options: ["A. Ubuntu", "B. Debian", "C. RedHat", "D. VMware"],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question: "RPM 包管理中，安装软件包的命令是（　　）",
+              options: ["A. rpm -ivh", "B. rpm -e", "C. rpm -q", "D. rpm -Uvh"],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "命令 rpm -ivh 中，选项 -h 的作用是（　　）",
+              options: [
+                "A. 显示软件包详细信息",
+                "B. 以 # 号显示安装进度",
+                "C. 忽略依赖关系",
+                "D. 强制安装",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "命令 rpm -e 的作用是（　　）",
+              options: [
+                "A. 安装软件包",
+                "B. 升级软件包",
+                "C. 卸载软件包",
+                "D. 查询软件包",
+              ],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question: "yum 相比 rpm 的最大优势是（　　）",
+              options: [
+                "A. 不需要联网",
+                "B. 自动解决软件依赖关系",
+                "C. 只能本地安装",
+                "D. 不支持卸载软件",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "yum 源配置文件存放的目录是（　　）",
+              options: [
+                "A. /etc/yum.repos.d",
+                "B. /etc/passwd",
+                "C. /etc/fstab",
+                "D. /var/log",
+              ],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "YUM 命令中，安装软件的命令是（　　）",
+              options: [
+                "A. yum remove",
+                "B. yum install",
+                "C. yum update",
+                "D. yum search",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "YUM 命令中，查看可用软件包列表的命令是（　　）",
+              options: [
+                "A. yum repolist",
+                "B. yum list",
+                "C. yum check-update",
+                "D. yum info",
+              ],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "yum install -y 中的选项 -y 的作用是（　　）",
+              options: [
+                "A. 显示安装进度",
+                "B. 仅下载不安装",
+                "C. 自动确认无需交互",
+                "D. 清理缓存",
+              ],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question: "Shell 脚本第一行 #!/bin/bash 的作用是（　　）",
+              options: [
+                "A. 注释",
+                "B. 循环语句",
+                "C. 输出文字",
+                "D. 指定脚本使用的解释器",
+              ],
+              answer: "D",
+            },
+            {
+              type: "single",
+              question: "Shell 的 for 循环结束关键字是（　　）",
+              options: ["A. fi", "B. done", "C. esac", "D. exit"],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "Shell 的 if 分支语句，结束的关键字是（　　）",
+              options: ["A. done", "B. esac", "C. fi", "D. end"],
+              answer: "C",
+            },
+            {
+              type: "single",
+              question: "Shell 脚本中，用于读取用户输入的命令是（　　）",
+              options: ["A. read", "B. input", "C. get", "D. scan"],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "下列选项中，不能执行 Shell 脚本的是（　　）",
+              options: [
+                "A. bash 脚本名",
+                "B. ./脚本名",
+                "C. source 脚本名",
+                "D. cat 脚本名",
+              ],
+              answer: "D",
+            },
+            {
+              type: "single",
+              question: "Vim 编辑器中，删除当前行的命令是（　　）",
+              options: ["A. dd", "B. x", "C. dw", "D. d$"],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "用于远程登录 Linux 系统的协议是（　　）",
+              options: ["A. Telnet", "B. SSH", "C. FTP", "D. HTTP"],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "OpenSSH 的主要作用是（　　）",
+              options: [
+                "A. 远程加密登录",
+                "B. 磁盘分区",
+                "C. 创建用户",
+                "D. 软件安装",
+              ],
+              answer: "A",
+            },
+            {
+              type: "single",
+              question: "用于远程登录并执行单条命令的是（　　）",
+              options: [
+                "A. scp 用户名@主机:文件 本地路径",
+                "B. ssh 用户名@主机 命令",
+                "C. telnet 用户名@主机 命令",
+                "D. rsync 用户名@主机:文件 本地路径",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "SSH 服务默认使用的端口号是（　　）",
+              options: ["A. 21", "B. 22", "C. 23", "D. 80"],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "scp 命令的主要功能是（　　）",
+              options: [
+                "A. 远程加密登录",
+                "B. 远程复制文件或目录",
+                "C. 远程挂载磁盘",
+                "D. 远程打包压缩",
+              ],
+              answer: "B",
+            },
+            {
+              type: "single",
+              question: "查看系统路由表的命令是（　　）",
+              options: [
+                "A. route -n",
+                "B. ifconfig",
+                "C. netstat -r",
+                "D. ip route",
+              ],
+              answer: "A",
+            },
+            {
+              type: "fill",
+              question:
+                "Linux 系统的核心思想是“________”，说明了把一切资源都视为文件。",
+              options: [],
+              answer: "一切皆文件",
+            },
+            {
+              type: "fill",
+              question: "Linux 系统中默认的超级用户名是 ________。",
+              options: [],
+              answer: "root",
+            },
+            {
+              type: "fill",
+              question: "Linux 用户分为超级用户和 ________。",
+              options: [],
+              answer: "普通用户",
+            },
+            {
+              type: "fill",
+              question: "/etc 目录主要放置的是 ________ 文件。",
+              options: [],
+              answer: "配置",
+            },
+            {
+              type: "fill",
+              question: "查看当前所在工作目录（绝对路径）的命令是 ________。",
+              options: [],
+              answer: "pwd",
+            },
+            {
+              type: "fill",
+              question: "切换用户身份的命令是 ________。",
+              options: [],
+              answer: "su",
+            },
+            {
+              type: "fill",
+              question: "远程复制文件的命令是 ________。",
+              options: [],
+              answer: "scp",
+            },
+            {
+              type: "fill",
+              question:
+                "移动目录 dir1 到 /home 目录的命令是 mv dir1 ________。",
+              options: [],
+              answer: "/home",
+            },
+            {
+              type: "fill",
+              question: "Linux 系统中，链接文件分为 ________ 和软链接两种。",
+              options: [],
+              answer: "硬链接",
+            },
+            {
+              type: "fill",
+              question:
+                "命令 stat file.txt 可查看文件的 ________、大小、修改时间等元数据。",
+              options: [],
+              answer: "inode 号（索引节点号）",
+            },
+            {
+              type: "fill",
+              question: "用户组的管理员信息存储在 /etc/________ 文件中。",
+              options: [],
+              answer: "gshadow",
+            },
+            {
+              type: "fill",
+              question: "逻辑卷管理中，卷组的缩写是 ________。",
+              options: [],
+              answer: "VG",
+            },
+            {
+              type: "fill",
+              question: "文件权限的数字法中，读权限用数字 ________ 表示。",
+              options: [],
+              answer: "4",
+            },
+            {
+              type: "fill",
+              question: "文件权限的“x”权限对目录而言，表示 ________ 权限。",
+              options: [],
+              answer: "执行（进入、切换，即 cd）",
+            },
+            {
+              type: "fill",
+              question:
+                "root 用户的权限掩码 umask 为 022，新创建文件的默认权限是 ________。",
+              options: [],
+              answer: "644（rw-r--r--）",
+            },
+            {
+              type: "fill",
+              question:
+                "root 用户的权限掩码 umask 为 022，新创建目录的默认权限是 ________。",
+              options: [],
+              answer: "755（rwxr-xr-x）",
+            },
+            {
+              type: "fill",
+              question: "磁盘分区表主要有 MBR 和 ________ 两种格式。",
+              options: [],
+              answer: "GPT",
+            },
+            {
+              type: "fill",
+              question: "自动挂载分区的配置文件是 /etc/________。",
+              options: [],
+              answer: "fstab",
+            },
+            {
+              type: "fill",
+              question:
+                "磁盘分区后，需要使用 ________ 命令进行格式化，才能创建文件系统。",
+              options: [],
+              answer: "mkfs（如 mkfs.ext4、mkfs.xfs）",
+            },
+            {
+              type: "fill",
+              question:
+                "格式化逻辑卷 /dev/vg01/lv01 为 XFS 格式的命令是 mkfs.________ /dev/vg01/lv01。",
+              options: [],
+              answer: "xfs",
+            },
+            {
+              type: "fill",
+              question: "卸载已挂载分区的命令是 ________。",
+              options: [],
+              answer: "umount",
+            },
+            {
+              type: "fill",
+              question: "查看磁盘各分区的空间占用情况的常用命令是 ________。",
+              options: [],
+              answer: "df -h",
+            },
+            {
+              type: "fill",
+              question:
+                "查看当前系统运行级别（CentOS 7 及以上）的命令是 systemctl get-________。",
+              options: [],
+              answer: "default",
+            },
+            {
+              type: "fill",
+              question: "RPM 查询已安装的所有软件使用 ________ 命令。",
+              options: [],
+              answer: "rpm -qa",
+            },
+            {
+              type: "fill",
+              question: "rpm 安装软件包常用的命令是 rpm ________ 软件包名。",
+              options: [],
+              answer: "-ivh（或 -i）",
+            },
+            {
+              type: "fill",
+              question: "YUM 命令中，生成缓存的命令是 yum ________。",
+              options: [],
+              answer: "makecache",
+            },
+            {
+              type: "fill",
+              question: "yum 卸载软件包的命令是 yum ________ 软件包名。",
+              options: [],
+              answer: "remove",
+            },
+            {
+              type: "fill",
+              question:
+                "Vim 编辑器的三种模式分别是命令模式、插入模式和 ________。",
+              options: [],
+              answer: "末行（底行）模式",
+            },
+            {
+              type: "fill",
+              question: "Vim 底行模式保存并退出的命令是 ________。",
+              options: [],
+              answer: ":wq",
+            },
+            {
+              type: "fill",
+              question:
+                "Vim 编辑器中，替换当前行第一个“old”为“new”的命令是 s/old/new，替换全文中所有“old”为“new”应使用 s/old/new________。",
+              options: [],
+              answer: "g",
+            },
+            {
+              type: "fill",
+              question:
+                "Shell 脚本中，引用变量的格式是 $________ 或 ${变量名}。",
+              options: [],
+              answer: "变量名",
+            },
+            {
+              type: "fill",
+              question: "Shell 中 read 命令的作用是 ________。",
+              options: [],
+              answer: "从标准输入（键盘）读取用户输入，并赋值给变量",
+            },
+            {
+              type: "fill",
+              question:
+                "Shell 脚本中，向屏幕输出一行文字的常用命令是 ________。",
+              options: [],
+              answer: "echo",
+            },
+            {
+              type: "fill",
+              question: "SSH 协议的中文全称是 ________。",
+              options: [],
+              answer: "安全外壳协议（Secure Shell）",
+            },
+            {
+              type: "fill",
+              question: "SSH 服务端的主配置文件是 ________。",
+              options: [],
+              answer: "/etc/ssh/sshd_config",
+            },
+            {
+              type: "judge",
+              question:
+                "普通用户可以修改自己的密码，也可以修改其他用户的密码。",
+              options: [],
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question: "文件权限 rwxr--r-- 对应的数字权限是 744。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "YUM 是基于 RPM 的软件包管理工具。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "RAID0 具有数据冗余功能。",
+              options: [],
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question: "命令 ifconfig 可以查看网卡信息。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "/etc/hosts 文件用于存储 IP 地址和主机名的映射关系。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "创建用户的时候默认不会创建同名用户组。",
+              options: [],
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question: "硬链接可以跨文件系统创建。",
+              options: [],
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question: "Shell 脚本中，变量赋值时等号两边不能有空格。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "Shell 脚本必须赋予执行权限才能运行。",
+              options: [],
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question: "Linux 内核本身就是完整的操作系统。",
+              options: [],
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question: "CentOS 是 RHEL 的社区克隆版本，免费开源。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "root 用户可以操作系统中所有文件，拥有最高权限。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "/etc/passwd 文件普通用户不可以读取。",
+              options: [],
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question: "chown 命令可以修改文件所属用户和组。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question:
+                "删除文件，只需要看文件本身的写权限，和上级目录权限无关。",
+              options: [],
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question: "mount 命令用来挂载分区，umount 用来卸载分区。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "yum clean all 的作用是清除 yum 缓存。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "Vim 插入模式和底行模式可以直接互相切换。",
+              options: [],
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question: "case 语句是 Shell 多分支选择语句。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question:
+                "硬链接和源文件共享同一个 inode，修改其中一个，另一个也会同步变化。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "命令 mkdir -m 755 dir 可创建权限为 755 的目录。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question:
+                "普通用户可以使用 sudo 命令执行超级用户权限的操作（需配置 sudoers）。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question:
+                "文件权限 rw-r--r-- 中，同组用户和其他用户都只有读权限，无执行权限。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "目录 /usr/local 主要用于存放系统自带的应用程序。",
+              options: [],
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question:
+                "RPM 命令 rpm -qf /bin/ls 可查询 /bin/ls 文件所属的 RPM 包。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question:
+                "YUM 的缓存目录是 /var/cache/yum，清除缓存后需重新生成才能使用。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question:
+                "Vim 编辑器中，:%s/old/new/g 表示替换文件中所有“old”为“new”。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "软链接的大小等于源文件路径的长度，与源文件内容无关。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question:
+                "使用 su - 切换用户时，会同时加载目标用户的环境变量（如 PATH）。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "Linux 系统中命令和文件名严格区分大小写。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "Ubuntu 是 RedHat 公司推出的商业付费发行版。",
+              options: [],
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question: "普通用户可以直接读取并修改 /etc/shadow 文件。",
+              options: [],
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question: "umask 值越大，新创建文件的默认权限就越大。",
+              options: [],
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question: "chmod a+x file 可以为文件的所有用户都添加执行权限。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "swap 交换分区的作用是为系统提供虚拟内存。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "使用 rpm 安装软件时会自动解决依赖关系。",
+              options: [],
+              answer: "错",
+            },
+            {
+              type: "judge",
+              question: "Vim 命令模式下按字母 i 即可进入插入模式。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "judge",
+              question: "while 是 Shell 支持的循环语句之一。",
+              options: [],
+              answer: "对",
+            },
+            {
+              type: "short",
+              question:
+                "简述 Linux 操作系统的主要特点，并说明其开源性带来的优势。",
+              options: [],
+              answer:
+                "主要特点：①开源免费、源码可获取；②多用户、多任务；③稳定性好、安全性高；④可移植性强，支持多种硬件平台；⑤模块化内核，可按需加载；⑥网络功能完善，支持 TCP/IP；⑦提供功能强大的 Shell，命令与脚本结合；⑧文件系统结构清晰，权限机制完善。\n开源性带来的优势：可自由查看和修改源码，便于定制与二次开发；社区力量推动版本快速迭代与缺陷修复；无需支付授权费用，降低使用与部署成本；生态开放，兼容大量自由软件与工具。",
+            },
+            {
+              type: "short",
+              question: "简述 Linux 系统的基本组成。",
+              options: [],
+              answer:
+                "Linux 系统由四部分组成：①内核（Kernel），负责进程管理、内存管理、设备驱动和文件系统等核心功能；②Shell，命令解释器，负责接收用户命令并交由内核执行，常见有 bash、sh、zsh；③文件系统，以“一切皆文件”的思想组织数据，采用树形目录结构；④应用程序，即运行在系统上的各类软件（编辑器、浏览器、开发工具等）。此外还有系统库（glibc）和图形界面（X Window）等支撑部分。",
+            },
+            {
+              type: "short",
+              question: "列举至少 5 个常用的目录操作命令及其功能。",
+              options: [],
+              answer:
+                "①ls：列出目录内容（-l 详细信息、-a 含隐藏文件）；②cd：切换当前目录（cd .. 上级、cd ~ 家目录）；③pwd：显示当前工作目录的绝对路径；④mkdir：创建目录（-p 递归创建）；⑤rmdir：删除空目录；⑥cp：复制文件或目录（-r 递归）；⑦mv：移动或重命名；⑧rm：删除文件或目录（-r 递归、-f 强制）；⑨tree：以树状结构显示目录。",
+            },
+            {
+              type: "short",
+              question: "简述 Linux 系统中绝对路径和相对路径的区别。",
+              options: [],
+              answer:
+                "绝对路径从根目录“/”开始书写，如 /etc/passwd，与当前所在位置无关，路径完整唯一，适合脚本和配置文件中使用。相对路径以当前工作目录为参照，不以“/”开头，用“.”表示当前目录、“..”表示上级目录，如 ../docs/file，书写简短，但会随当前位置变化而变化。",
+            },
+            {
+              type: "short",
+              question: "分别说明 find 和 grep 命令可以做什么事情。",
+              options: [],
+              answer:
+                'find 用于在目录树中按文件的属性查找文件，可按名称（-name）、类型（-type）、大小（-size）、修改时间（-mtime）、权限（-perm）、属主（-user）等条件检索，并可用 -exec 对结果直接处理，如 find /home -name "*.log" -mtime -7。\ngrep 用于在文件内容中按字符串或正则表达式查找匹配行，常配合管道过滤输出，如 ps -ef | grep sshd、grep -v "^#" /etc/fstab。前者找“文件”，后者找“文件里的内容”。',
+            },
+            {
+              type: "short",
+              question: "简述 useradd、userdel、usermod 三个命令的功能。",
+              options: [],
+              answer:
+                "useradd：创建新用户，在 /etc/passwd、/etc/shadow、/etc/group 中写入记录，可指定 UID（-u）、家目录（-d）、登录 Shell（-s）、主组（-g）、附属组（-G）等，默认创建同名主组和家目录。\nuserdel：删除用户，加 -r 可同时删除其家目录和邮件文件。\nusermod：修改已存在用户的属性，如 -l 改用户名、-d 改家目录、-s 改 Shell、-g 改主组、-G 改附属组、-L 锁定、-U 解锁。",
+            },
+            {
+              type: "short",
+              question: "简述 chmod 文字法和数字法两种修改权限的用法。",
+              options: [],
+              answer:
+                "文字法：格式为 chmod [对象][操作][权限] 文件，对象 u（属主）、g（属组）、o（其他）、a（全部），操作 +（增加）、-（删除）、=（设定），权限 r/w/x，如 chmod u+x file、chmod go-w file、chmod a=rw file。\n数字法：用 4、2、1 分别表示读、写、执行，三位数字依次对应属主、属组、其他用户的权限之和，如 chmod 755 file 表示 rwxr-xr-x，chmod 644 file 表示 rw-r--r--。",
+            },
+            {
+              type: "short",
+              question: "简述 Shell 脚本的四种执行方式。",
+              options: [],
+              answer:
+                "①bash（或 sh）脚本名：调用解释器执行，脚本可无执行权限；②chmod +x 脚本名后使用 ./脚本名 执行，需有执行权限且脚本首行声明解释器；③source 脚本名（或 . 脚本名）：在当前 Shell 环境中执行，脚本中的变量和函数会保留在当前 Shell；④重定向方式 sh < 脚本名（或 bash 脚本名 < 脚本名）：把脚本内容作为标准输入交给解释器执行。",
+            },
+            {
+              type: "short",
+              question:
+                "简述硬链接和软链接的区别（从 inode、跨文件系统、源文件删除影响等方面说明）。",
+              options: [],
+              answer:
+                "①inode：硬链接与源文件共用一个 inode，只是多了一个目录项；软链接是独立文件，有自己的 inode，内容为源文件路径。\n②跨文件系统：硬链接不能跨文件系统、不能链接目录；软链接可以跨文件系统，也可链接目录。\n③源文件删除：删除源文件后，硬链接仍可正常访问数据（链接数为 0 时才真正释放）；软链接失效，成为“断链”。\n④大小：硬链接大小与源文件相同；软链接大小为所指路径字符串的长度。",
+            },
+            {
+              type: "short",
+              question:
+                "什么是 sudo 命令？简述其优势及配置普通用户使用 sudo 的基本步骤。",
+              options: [],
+              answer:
+                "sudo 允许普通用户以其他用户（默认为 root）的身份执行被授权的命令，执行时需输入用户自己的密码。\n优势：无需告知用户 root 密码；可按命令、按用户精细授权；操作记录在日志中便于审计；减少长期使用 root 带来的误操作和安全风险。\n配置步骤：①以 root 执行 visudo 编辑 /etc/sudoers（自动检查语法）；②添加一行“用户名 ALL=(ALL) ALL”，或写成“%组名 ALL=(ALL) ALL”对整组授权；③CentOS 中也可直接把用户加入 wheel 组（usermod -aG wheel 用户名），该组默认已被授权；④保存后用 sudo 命令验证。",
+            },
+            {
+              type: "short",
+              question:
+                "简述 Linux 文件系统中 inode 的作用，以及 inode 包含的主要信息。",
+              options: [],
+              answer:
+                "inode（索引节点）是文件系统中用于描述一个文件的数据结构，每个文件对应唯一一个 inode，系统通过 inode 号定位文件的元数据和数据块。\ninode 主要包含：文件类型与权限、属主与属组、文件大小、链接数、三个时间戳（atime 访问时间、mtime 修改时间、ctime 状态改变时间）、指向数据块的指针，以及设备号等。inode 中不保存文件名，文件名保存在目录项中并与 inode 号对应，这也是硬链接可以多个文件名共用一个 inode 的原因。",
+            },
+            {
+              type: "short",
+              question:
+                "如何查看 Linux 系统中某个文件所属的用户、用户组及权限？若需修改该文件的所属组，应使用什么命令？",
+              options: [],
+              answer:
+                "查看：使用 ls -l 文件名（或 stat 文件名），输出中第 1 列为权限，第 3 列为所属用户，第 4 列为所属组。\n修改所属组：chgrp 组名 文件名，或 chown :组名 文件名，也可用 chown 用户:组名 文件名 同时修改属主和属组（加 -R 递归处理目录）。",
+            },
+            {
+              type: "short",
+              question:
+                "简述 /etc/passwd 文件中每个用户记录的七个字段分别表示什么。",
+              options: [],
+              answer:
+                "格式为“用户名:密码占位符:UID:GID:注释:家目录:登录 Shell”。①用户名；②密码占位符，通常为 x，真实密码存放在 /etc/shadow；③UID 用户 ID；④GID 主组 ID；⑤注释信息（GECOS，如姓名、电话）；⑥家目录路径；⑦登录 Shell，如 /bin/bash，为 /sbin/nologin 时表示不允许登录。",
+            },
+            {
+              type: "short",
+              question: "简述 umask 与文件、目录默认权限之间的关系。",
+              options: [],
+              answer:
+                "umask 是权限掩码，系统在创建文件或目录时用它“屏蔽”掉相应权限位。新建普通文件的默认权限 = 666 - umask，新建目录的默认权限 = 777 - umask。例如 umask 为 022 时，新文件权限为 644（rw-r--r--），新目录权限为 755（rwxr-xr-x）。umask 值越大，被屏蔽的权限越多，新建对象的默认权限越小。可用 umask 查看当前值，用 umask 027 等命令临时修改，写入 /etc/profile 或 ~/.bashrc 可永久生效。",
+            },
+            {
+              type: "short",
+              question: "简述 Vim 三种工作模式的作用及相互切换的方法。",
+              options: [],
+              answer:
+                "①命令模式：打开文件后的默认模式，用于移动光标、删除、复制、粘贴、撤销等操作；②插入模式：用于输入和编辑文本，在命令模式下按 i（光标前插入）、a（光标后插入）、o（下一行插入）进入，按 Esc 返回命令模式；③末行模式：用于保存、退出、替换、查找、设置等，在命令模式下输入 : 进入，执行完一条命令后自动回到命令模式。注意插入模式与末行模式之间不能直接切换，必须先按 Esc 回到命令模式。",
+            },
+            {
+              type: "short",
+              question: "简述 SSH 与 telnet 远程登录的主要区别。",
+              options: [],
+              answer:
+                "①安全性：SSH 对传输数据（含用户名、密码）全程加密，可防窃听和篡改；telnet 明文传输，密码易被嗅探。②端口：SSH 默认 22，telnet 默认 23。③认证方式：SSH 支持密码认证和公钥认证，telnet 仅支持密码。④功能：SSH 还支持端口转发、X11 转发，并可借助 scp、sftp 传输文件；telnet 功能单一。因此实际运维中应使用 SSH 替代 telnet。",
+            },
+            {
+              type: "short",
+              question:
+                "tar 任务练习 (1) 在 / 目录下创建 myfile 目录，并在 myfile 目录中创建 file1、file2、file3。 (2) 使用 tar 命令将 myfile 目录打包成 myfile.tar。 (3) 显示 myfile.tar 中的文件。 (4) 在 / 根目录下创建 file4，向 myfile.tar 中追加 file4。 (5) 再次显示 myfile.tar 中的文件。 (6) 将 myfile.tar 解包至 /tmp 中，并查看 /tmp。 (7) 将 /myfile 打包并压缩成文件 myfile.tar.gz。 (8) 删除 myfile 目录，将 myfile.tar.gz 解压并拆包至 / 目录中，并再次查看其中的文件。",
+              options: [],
+              answer:
+                "(1) mkdir /myfile\ncd /myfile\ntouch file1 file2 file3\n(2) cd /\ntar -cvf myfile.tar myfile\n(3) tar -tvf myfile.tar\n(4) touch /file4\ntar -rvf myfile.tar file4\n(5) tar -tvf myfile.tar\n(6) tar -xvf myfile.tar -C /tmp\nls /tmp\n(7) tar -czvf myfile.tar.gz /myfile\n(8) rm -rf /myfile\ntar -xzvf myfile.tar.gz -C /\nls /",
+            },
+            {
+              type: "short",
+              question:
+                "权限练习。在对文件和目录的日常管理中，经常需要对文件和目录设置相关的权限，使得满足一些用户及群组的访问权限需求。 (1) 切换到 /tmp 目录下，在该目录下创建一个空文件 file1。 (2) 查看文件 file1 的权限。 (3) 在 /tmp 目录下创建一个目录 test。 (4) 查看目录 test 的权限。 (5) 创建两个用户 student 和 teacher。 (6) 修改文件 file1 的权限为 764。 (7) 将 file1 文件的所有者改成 teacher，将所属群组改成 teacher 组。 (8) 修改目录 test 的权限为 744。 (9) 将 test 目录的所有者改成 teacher，将所属群组改成 student 组。",
+              options: [],
+              answer:
+                "(1) cd /tmp\ntouch file1\n(2) ls -l file1\n(3) mkdir /tmp/test\n(4) ls -ld /tmp/test\n(5) useradd student\nuseradd teacher\npasswd student\npasswd teacher\n(6) chmod 764 file1\n(7) chown teacher:teacher file1   # 或 chown teacher file1 后再 chgrp teacher file1\n(8) chmod 744 test\n(9) chown teacher:student test    # 或 chown teacher test 后再 chgrp student test",
+            },
+            {
+              type: "short",
+              question:
+                "定时备份文件 在 /root/code 目录下存放了编程文件代码，在 /root/mysh 目录下存放了 Shell 脚本。现需要在 mysh 目录下创建脚本文件 code_backup.sh，实现备份 code 目录下所有 Java 源代码的功能，并将脚本文件设置为定时运行，要求脚本的执行周期为 2 分钟。",
+              options: [],
+              answer:
+                "# 1. 编写脚本\nvim /root/mysh/code_backup.sh\n#!/bin/bash\ncp -r /root/code/*.java /root/codebak/    # 需先 mkdir -p /root/codebak\n# 2. 赋予执行权限\nchmod +x /root/mysh/code_backup.sh\n# 3. 写入 crontab，每 2 分钟执行一次\ncrontab -e\n*/2 * * * * /root/mysh/code_backup.sh",
+            },
+            {
+              type: "short",
+              question:
+                "【用户与权限】需求：创建用户 student 并设置密码；创建组 class，将 student 加入 class 附属组；创建文件 test.txt，设置权限 755，属主 student，属组 class。写出对应的命令。",
+              options: [],
+              answer:
+                "groupadd class\nuseradd student\npasswd student\nusermod -aG class student\ntouch test.txt\nchmod 755 test.txt\nchown student:class test.txt",
+            },
+            {
+              type: "short",
+              question:
+                "【yum 软件管理】需求：默认已搭建好 yum 环境，检查 gcc 是否已经安装，然后使用 yum 卸载 gcc，再安装。写出相关命令。",
+              options: [],
+              answer:
+                "rpm -q gcc          # 或 yum list installed | grep gcc，有输出说明已安装\nyum remove -y gcc\nyum install -y gcc",
+            },
+            {
+              type: "short",
+              question:
+                "【Shell 脚本】需求：编写 Shell 脚本，输入两个数字 a 和 b，使用 if 判断，输出 a 和 b 谁更大，脚本第一行声明 bash 解释器。写出完整脚本代码。",
+              options: [],
+              answer:
+                '#!/bin/bash\nread -p "请输入数字 a：" a\nread -p "请输入数字 b：" b\nif [ $a -gt $b ]; then\necho "$a 大于 $b"\nelif [ $a -lt $b ]; then\necho "$a 小于 $b"\nelse\necho "$a 等于 $b"\nfi',
+            },
+            {
+              type: "short",
+              question:
+                "【用户管理】编写命令，创建用户 admin，设置其主目录为 /opt/admin，登录 Shell 为 /bin/bash，并将其添加到 wheel 组（用于 sudo 权限），最后设置密码为 Admin@123。",
+              options: [],
+              answer:
+                'useradd -d /opt/admin -s /bin/bash -G wheel admin\necho "Admin@123" | passwd --stdin admin\n# 若不允许使用 --stdin，可执行 passwd admin 后交互输入密码',
+            },
+            {
+              type: "program",
+              question:
+                "【文件查找】编写命令，查找 /home 目录下所有后缀为 .log、且修改时间在 7 天以内的文件，将这些文件复制到 /tmp/recent_logs 目录（需先创建该目录）。",
+              options: [],
+              answer:
+                'mkdir -p /tmp/recent_logs\nfind /home -type f -name "*.log" -mtime -7 -exec cp {} /tmp/recent_logs/ \\;\n# 也可使用：find /home -type f -name "*.log" -mtime -7 | xargs -i cp {} /tmp/recent_logs/',
+            },
+            {
+              type: "short",
+              question:
+                "【用户与组管理】需求：创建组 develop；创建用户 tom 并指定其主组为 develop；为 tom 设置密码；锁定 tom 账号；给 tom 添加备注信息“运维工程师”。写出对应的命令。",
+              options: [],
+              answer:
+                'groupadd develop\nuseradd -g develop tom\npasswd tom\nusermod -L tom          # 锁定账号\nusermod -c "运维工程师" tom',
+            },
+            {
+              type: "short",
+              question:
+                "【rpm 与 yum 软件管理】需求：查询软件 vsftpd 是否已安装；查看已安装的 vsftpd 的详细信息；使用 rpm 卸载 vsftpd；最后使用 yum 重新安装 vsftpd。写出相关命令。",
+              options: [],
+              answer:
+                "rpm -q vsftpd\nrpm -qi vsftpd\nrpm -e vsftpd\nyum install -y vsftpd",
+            },
+            {
+              type: "short",
+              question:
+                "【Shell 脚本】需求：编写 Shell 脚本，使用 for 循环计算 1 到 100 的累加和并输出结果，脚本第一行声明 bash 解释器。写出完整脚本代码。",
+              options: [],
+              answer:
+                '#!/bin/bash\nsum=0\nfor ((i=1;i<=100;i++))\ndo\nsum=$((sum+i))\ndone\necho "1 到 100 的累加和为：$sum"',
+            },
+          ],
+        };
+        const setupPanel = document.getElementById("setupPanel");
+        const quizSection = document.getElementById("quizSection");
+        const poolInfo = document.getElementById("poolInfo");
+        const paperNotes = document.getElementById("paperNotes");
+        const container = document.getElementById("questionsContainer");
+        const submitBtn = document.getElementById("submitBtn");
+        const resultPanel = document.getElementById("resultPanel");
+        const scoreDisplay = document.getElementById("scoreDisplay");
+        const startBtn = document.getElementById("startBtn");
+        const backBtn = document.getElementById("backBtn");
+        const countSingle = document.getElementById("countSingle");
+        const countFill = document.getElementById("countFill");
+        const countJudge = document.getElementById("countJudge");
+        const countShort = document.getElementById("countShort");
+        const countProgram = document.getElementById("countProgram");
 
         let currentQuestions = [];
 
         function escapeHtml(text) {
-            if (!text) return '';
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
+          if (!text) return "";
+          const div = document.createElement("div");
+          div.textContent = text;
+          return div.innerHTML;
         }
 
         function groupByType(questions) {
-            const groups = { single: [], fill: [], judge: [], short: [], program: [] };
-            questions.forEach(q => {
-                const t = groups[q.type] ? q.type : 'short';
-                groups[t].push(q);
-            });
-            return groups;
+          const groups = {
+            single: [],
+            fill: [],
+            judge: [],
+            short: [],
+            program: [],
+          };
+          questions.forEach((q) => {
+            const t = groups[q.type] ? q.type : "short";
+            groups[t].push(q);
+          });
+          return groups;
         }
 
         function shuffle(arr) {
-            const a = arr.slice();
-            for (let i = a.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [a[i], a[j]] = [a[j], a[i]];
-            }
-            return a;
+          const a = arr.slice();
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
         }
 
         function initPoolInfo() {
-            const groups = groupByType(paperData.questions);
-            const names = { single: '单选', fill: '填空', judge: '判断', short: '简答', program: '编程' };
-            const parts = Object.keys(groups).map(t => names[t] + ' ' + groups[t].length + ' 题');
-            poolInfo.textContent = '📚 题库总量：' + paperData.questions.length + ' 题（' + parts.join(' / ') + '）';
+          const groups = groupByType(paperData.questions);
+          const names = {
+            single: "单选",
+            fill: "填空",
+            judge: "判断",
+            short: "简答",
+            program: "编程",
+          };
+          const parts = Object.keys(groups).map(
+            (t) => names[t] + " " + groups[t].length + " 题",
+          );
+          poolInfo.textContent =
+            "📚 题库总量：" +
+            paperData.questions.length +
+            " 题（" +
+            parts.join(" / ") +
+            "）";
         }
 
         function samplePaper(counts) {
-            const groups = groupByType(paperData.questions);
-            const picked = [];
-            const notes = [];
-            const names = { single: '单选题', fill: '填空题', judge: '判断题', short: '简答题', program: '编程题' };
-            Object.keys(counts).forEach(type => {
-                const want = Math.max(0, parseInt(counts[type], 10) || 0);
-                if (want === 0) return;
-                const pool = groups[type] || [];
-                if (pool.length === 0) { notes.push(names[type] + '：题库中无此类题目，已跳过'); return; }
-                const take = Math.min(want, pool.length);
-                if (want > pool.length) notes.push(names[type] + '：要求 ' + want + ' 题，题库仅 ' + pool.length + ' 题，已全部抽取');
-                shuffle(pool).slice(0, take).forEach(q => picked.push(q));
-            });
-            const order = ['single', 'fill', 'judge', 'short', 'program'];
-            picked.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
-            return { questions: picked, notes };
+          const groups = groupByType(paperData.questions);
+          const picked = [];
+          const notes = [];
+          const names = {
+            single: "单选题",
+            fill: "填空题",
+            judge: "判断题",
+            short: "简答题",
+            program: "编程题",
+          };
+          Object.keys(counts).forEach((type) => {
+            const want = Math.max(0, parseInt(counts[type], 10) || 0);
+            if (want === 0) return;
+            const pool = groups[type] || [];
+            if (pool.length === 0) {
+              notes.push(names[type] + "：题库中无此类题目，已跳过");
+              return;
+            }
+            const take = Math.min(want, pool.length);
+            if (want > pool.length)
+              notes.push(
+                names[type] +
+                  "：要求 " +
+                  want +
+                  " 题，题库仅 " +
+                  pool.length +
+                  " 题，已全部抽取",
+              );
+            shuffle(pool)
+              .slice(0, take)
+              .forEach((q) => picked.push(q));
+          });
+          const order = ["single", "fill", "judge", "short", "program"];
+          picked.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
+          return { questions: picked, notes };
         }
 
         function getCounts() {
-            return {
-                single: parseInt(countSingle.value, 10) || 0,
-                fill: parseInt(countFill.value, 10) || 0,
-                judge: parseInt(countJudge.value, 10) || 0,
-                short: parseInt(countShort.value, 10) || 0,
-                program: parseInt(countProgram.value, 10) || 0
-            };
+          return {
+            single: parseInt(countSingle.value, 10) || 0,
+            fill: parseInt(countFill.value, 10) || 0,
+            judge: parseInt(countJudge.value, 10) || 0,
+            short: parseInt(countShort.value, 10) || 0,
+            program: parseInt(countProgram.value, 10) || 0,
+          };
         }
 
         function renderQuiz(questions, notes) {
-            currentQuestions = questions;
-            container.innerHTML = '';
-            resultPanel.innerHTML = '';
-            resultPanel.classList.add('hidden');
-            scoreDisplay.textContent = '未提交';
-            if (notes && notes.length > 0) {
-                paperNotes.style.display = 'block';
-                paperNotes.innerHTML = '<strong>⚠️ 抽题提示：</strong><br>' + notes.map(n => '• ' + escapeHtml(n)).join('<br>');
+          currentQuestions = questions;
+          container.innerHTML = "";
+          resultPanel.innerHTML = "";
+          resultPanel.classList.add("hidden");
+          scoreDisplay.textContent = "未提交";
+          if (notes && notes.length > 0) {
+            paperNotes.style.display = "block";
+            paperNotes.innerHTML =
+              "<strong>⚠️ 抽题提示：</strong><br>" +
+              notes.map((n) => "• " + escapeHtml(n)).join("<br>");
+          } else {
+            paperNotes.style.display = "none";
+            paperNotes.innerHTML = "";
+          }
+          const typeMap = {
+            single: "单选题",
+            fill: "填空题",
+            judge: "判断题",
+            short: "简答题",
+            program: "编程题",
+          };
+          questions.forEach((q, idx) => {
+            const card = document.createElement("div");
+            card.className = "question-card";
+            const typeLabel = typeMap[q.type] || q.type;
+            let questionHtml =
+              '<div class="question-type">' +
+              typeLabel +
+              '</div><div class="question-text">' +
+              escapeHtml(q.question) +
+              "</div>";
+            if (q.type === "single") {
+              questionHtml += '<div class="options">';
+              q.options.forEach((opt, optIdx) => {
+                const inputId = "q_" + idx + "_opt_" + optIdx;
+                questionHtml +=
+                  '<label class="option-item" for="' +
+                  inputId +
+                  '">' +
+                  '<input type="radio" name="q_' +
+                  idx +
+                  '" id="' +
+                  inputId +
+                  '" value="' +
+                  escapeHtml(opt.charAt(0)) +
+                  '">' +
+                  "<span>" +
+                  escapeHtml(opt) +
+                  "</span></label>";
+              });
+              questionHtml += "</div>";
+            } else if (q.type === "judge") {
+              questionHtml +=
+                '<div class="judge-options">' +
+                '<label class="judge-option"><input type="radio" name="q_' +
+                idx +
+                '" value="对"> 对</label>' +
+                '<label class="judge-option"><input type="radio" name="q_' +
+                idx +
+                '" value="错"> 错</label>' +
+                "</div>";
+            } else if (q.type === "fill") {
+              questionHtml +=
+                '<input type="text" class="fill-input" placeholder="请输入答案" data-index="' +
+                idx +
+                '">';
+            } else if (q.type === "short") {
+              questionHtml +=
+                '<textarea class="short-input" placeholder="请输入你的答案" data-index="' +
+                idx +
+                '"></textarea>';
+            } else if (q.type === "program") {
+              questionHtml +=
+                '<textarea class="code-input" placeholder="编写代码..." data-index="' +
+                idx +
+                '"></textarea>';
             } else {
-                paperNotes.style.display = 'none';
-                paperNotes.innerHTML = '';
+              questionHtml += '<p style="color: gray;">[未知题型]</p>';
             }
-            const typeMap = { single: '单选题', fill: '填空题', judge: '判断题', short: '简答题', program: '编程题' };
-            questions.forEach((q, idx) => {
-                const card = document.createElement('div');
-                card.className = 'question-card';
-                const typeLabel = typeMap[q.type] || q.type;
-                let questionHtml = '<div class="question-type">' + typeLabel + '</div><div class="question-text">' + escapeHtml(q.question) + '</div>';
-                if (q.type === 'single') {
-                    questionHtml += '<div class="options">';
-                    q.options.forEach((opt, optIdx) => {
-                        const inputId = 'q_' + idx + '_opt_' + optIdx;
-                        questionHtml += '<label class="option-item" for="' + inputId + '">' +
-                            '<input type="radio" name="q_' + idx + '" id="' + inputId + '" value="' + escapeHtml(opt.charAt(0)) + '">' +
-                            '<span>' + escapeHtml(opt) + '</span></label>';
-                    });
-                    questionHtml += '</div>';
-                } else if (q.type === 'judge') {
-                    questionHtml += '<div class="judge-options">' +
-                        '<label class="judge-option"><input type="radio" name="q_' + idx + '" value="对"> 对</label>' +
-                        '<label class="judge-option"><input type="radio" name="q_' + idx + '" value="错"> 错</label>' +
-                        '</div>';
-                } else if (q.type === 'fill') {
-                    questionHtml += '<input type="text" class="fill-input" placeholder="请输入答案" data-index="' + idx + '">';
-                } else if (q.type === 'short') {
-                    questionHtml += '<textarea class="short-input" placeholder="请输入你的答案" data-index="' + idx + '"></textarea>';
-                } else if (q.type === 'program') {
-                    questionHtml += '<textarea class="code-input" placeholder="编写代码..." data-index="' + idx + '"></textarea>';
-                } else {
-                    questionHtml += '<p style="color: gray;">[未知题型]</p>';
-                }
-                card.innerHTML = questionHtml;
-                container.appendChild(card);
-            });
+            card.innerHTML = questionHtml;
+            container.appendChild(card);
+          });
         }
 
         function collectAnswers() {
-            const answers = new Array(currentQuestions.length).fill(null);
-            currentQuestions.forEach((q, idx) => {
-                if (q.type === 'single' || q.type === 'judge') {
-                    const selected = document.querySelector('input[name="q_' + idx + '"]:checked');
-                    answers[idx] = selected ? selected.value : null;
-                } else if (q.type === 'fill' || q.type === 'short' || q.type === 'program') {
-                    const el = document.querySelector('.fill-input[data-index="' + idx + '"], .short-input[data-index="' + idx + '"], .code-input[data-index="' + idx + '"]');
-                    answers[idx] = el ? el.value.trim() : '';
-                }
-            });
-            return answers;
+          const answers = new Array(currentQuestions.length).fill(null);
+          currentQuestions.forEach((q, idx) => {
+            if (q.type === "single" || q.type === "judge") {
+              const selected = document.querySelector(
+                'input[name="q_' + idx + '"]:checked',
+              );
+              answers[idx] = selected ? selected.value : null;
+            } else if (
+              q.type === "fill" ||
+              q.type === "short" ||
+              q.type === "program"
+            ) {
+              const el = document.querySelector(
+                '.fill-input[data-index="' +
+                  idx +
+                  '"], .short-input[data-index="' +
+                  idx +
+                  '"], .code-input[data-index="' +
+                  idx +
+                  '"]',
+              );
+              answers[idx] = el ? el.value.trim() : "";
+            }
+          });
+          return answers;
         }
 
         function gradeAndShow() {
-            const answers = collectAnswers();
-            let objectiveScore = 0, objectiveTotal = 0;
-            const detailList = [];
-            currentQuestions.forEach((q, idx) => {
-                const userAns = answers[idx];
-                const isObjective = (q.type === 'single' || q.type === 'fill' || q.type === 'judge');
-                if (isObjective) {
-                    objectiveTotal++;
-                    let correct = false;
-                    const correctAns = q.answer || '';
-                    if (q.type === 'single' || q.type === 'judge') correct = (userAns === correctAns);
-                    else if (q.type === 'fill') correct = (userAns || '').trim().toLowerCase() === correctAns.trim().toLowerCase();
-                    if (correct) objectiveScore++;
-                    detailList.push({ index: idx, type: q.type, question: q.question, userAnswer: userAns, correctAnswer: correctAns, isCorrect: correct, objective: true });
-                } else {
-                    detailList.push({ index: idx, type: q.type, question: q.question, userAnswer: userAns, correctAnswer: q.answer || '', isCorrect: null, objective: false });
+          const answers = collectAnswers();
+          let objectiveScore = 0,
+            objectiveTotal = 0;
+          const detailList = [];
+          currentQuestions.forEach((q, idx) => {
+            const userAns = answers[idx];
+            const isObjective =
+              q.type === "single" || q.type === "fill" || q.type === "judge";
+            if (isObjective) {
+              objectiveTotal++;
+              let correct = false;
+              const correctAns = q.answer || "";
+              if (q.type === "single" || q.type === "judge")
+                correct = userAns === correctAns;
+              else if (q.type === "fill")
+                correct =
+                  (userAns || "").trim().toLowerCase() ===
+                  correctAns.trim().toLowerCase();
+              if (correct) objectiveScore++;
+              detailList.push({
+                index: idx,
+                type: q.type,
+                question: q.question,
+                userAnswer: userAns,
+                correctAnswer: correctAns,
+                options: q.options || [],
+                isCorrect: correct,
+                objective: true,
+              });
+            } else {
+              detailList.push({
+                index: idx,
+                type: q.type,
+                question: q.question,
+                userAnswer: userAns,
+                correctAnswer: q.answer || "",
+                options: q.options || [],
+                isCorrect: null,
+                objective: false,
+              });
+            }
+          });
+          scoreDisplay.textContent =
+            "客观题得分: " + objectiveScore + " / " + objectiveTotal;
+          let resultHtml =
+            '<h2>📊 答题结果</h2><div class="score-badge">' +
+            objectiveScore +
+            " / " +
+            objectiveTotal +
+            '</div><p style="color:#475569;">仅客观题（单选、填空、判断）自动批改，主观题请对照参考答案。</p>';
+          // 将选项字母(A/B/C)转为完整选项文本
+          function getOptionText(options, letter) {
+            if (!letter) return "未作答";
+            const found = options.find((opt) => opt.startsWith(letter));
+            return found ? found : letter;
+          }
+
+          const resultTypeMap = {
+            single: "单选题",
+            fill: "填空题",
+            judge: "判断题",
+            short: "简答题",
+            program: "编程题",
+          };
+          detailList.forEach((item) => {
+            let statusIcon = item.objective
+              ? item.isCorrect
+                ? "✅"
+                : "❌"
+              : "📝";
+            let answerDisplay = "";
+            if (item.objective) {
+              if (item.type === "single") {
+                const userText = getOptionText(item.options, item.userAnswer);
+                const rightText = getOptionText(
+                  item.options,
+                  item.correctAnswer,
+                );
+                answerDisplay = `<div style="margin-top:6px; font-size:0.9rem;">
+你的答案: <strong>${escapeHtml(userText)}</strong>`;
+                if (!item.isCorrect) {
+                  answerDisplay += ` | 正确答案: <strong style="color:#0f766e;">${escapeHtml(rightText)}</strong>`;
                 }
-            });
-            scoreDisplay.textContent = '客观题得分: ' + objectiveScore + ' / ' + objectiveTotal;
-            let resultHtml = '<h2>📊 答题结果</h2><div class="score-badge">' + objectiveScore + ' / ' + objectiveTotal + '</div><p style="color:#475569;">仅客观题（单选、填空、判断）自动批改，主观题请对照参考答案。</p>';
-            detailList.forEach(item => {
-                let statusIcon = item.objective ? (item.isCorrect ? '✅' : '❌') : '📝';
-                let answerDisplay = '';
-                if (item.objective) {
-                    answerDisplay = '<div style="margin-top:6px; font-size:0.9rem;">你的答案: <strong>' + escapeHtml(item.userAnswer || '未作答') + '</strong>';
-                    if (!item.isCorrect) answerDisplay += ' | 正确答案: <strong style="color:#0f766e;">' + escapeHtml(item.correctAnswer) + '</strong>';
-                    answerDisplay += '</div>';
-                } else {
-                    answerDisplay = '<div style="margin-top:8px;"><div style="font-size:0.85rem; color:#475569;">参考答案：</div><div class="subjective-answer">' + escapeHtml(item.correctAnswer || '无') + '</div></div>';
-                }
-                resultHtml += '<div class="check-item"><div style="min-width:28px; font-size:1.1rem;">' + statusIcon + '</div><div style="flex:1;"><div style="font-weight:500;">' + escapeHtml(item.question) + item.type + '</div>' + answerDisplay + '</div></div>';
-            });
-            resultPanel.innerHTML = resultHtml;
-            resultPanel.classList.remove('hidden');
-            resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                answerDisplay += `</div>`;
+              } else {
+                answerDisplay =
+                  '<div style="margin-top:6px; font-size:0.9rem;">你的答案: <strong>' +
+                  escapeHtml(item.userAnswer || "未作答") +
+                  "</strong>";
+                if (!item.isCorrect)
+                  answerDisplay +=
+                    ' | 正确答案: <strong style="color:#0f766e;">' +
+                    escapeHtml(item.correctAnswer) +
+                    "</strong>";
+                answerDisplay += "</div>";
+              }
+            } else {
+              answerDisplay =
+                '<div style="margin-top:8px;"><div style="font-size:0.85rem; color:#475569;">参考答案：</div><div class="subjective-answer">' +
+                escapeHtml(item.correctAnswer || "无") +
+                "</div></div>";
+            }
+            // 已经移除 item.type，题干后不会再出现 single/fill
+            resultHtml +=
+              '<div class="check-item"><div style="min-width:28px; font-size:1.1rem;">' +
+              statusIcon +
+              '</div><div style="flex:1;"><div style="font-weight:500;">' +
+              escapeHtml(item.question) +
+              "</div>" +
+              answerDisplay +
+              "</div></div>";
+          });
+
+          resultPanel.innerHTML = resultHtml;
+          resultPanel.classList.remove("hidden");
+          resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
         }
 
         function startQuiz() {
-            const counts = getCounts();
-            const total = counts.single + counts.fill + counts.judge + counts.short + counts.program;
-            if (total === 0) { alert('请至少设置一种题型的抽题数量（大于 0）'); return; }
-            const { questions, notes } = samplePaper(counts);
-            if (questions.length === 0) { alert('抽题结果为空，请检查题型数量设置'); return; }
-            setupPanel.classList.add('hidden');
-            quizSection.classList.remove('hidden');
-            renderQuiz(questions, notes);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+          const counts = getCounts();
+          const total =
+            counts.single +
+            counts.fill +
+            counts.judge +
+            counts.short +
+            counts.program;
+          if (total === 0) {
+            alert("请至少设置一种题型的抽题数量（大于 0）");
+            return;
+          }
+          const { questions, notes } = samplePaper(counts);
+          if (questions.length === 0) {
+            alert("抽题结果为空，请检查题型数量设置");
+            return;
+          }
+          setupPanel.classList.add("hidden");
+          quizSection.classList.remove("hidden");
+          renderQuiz(questions, notes);
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
         function backToSetup() {
-            quizSection.classList.add('hidden');
-            setupPanel.classList.remove('hidden');
-            scoreDisplay.textContent = '未开始';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+          quizSection.classList.add("hidden");
+          setupPanel.classList.remove("hidden");
+          scoreDisplay.textContent = "未开始";
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
-        startBtn.addEventListener('click', startQuiz);
-        backBtn.addEventListener('click', backToSetup);
-        submitBtn.addEventListener('click', gradeAndShow);
+        startBtn.addEventListener("click", startQuiz);
+        backBtn.addEventListener("click", backToSetup);
+        submitBtn.addEventListener("click", gradeAndShow);
 
         initPoolInfo();
-    })();
-</script>
-</body>
+      })();
+    </script>
+  </body>
 </html>
